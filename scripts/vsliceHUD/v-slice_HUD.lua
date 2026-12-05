@@ -485,10 +485,17 @@ function onCreate()
     if originalHealthBar then
         setupVSliceHealthBar()
         addHScript("extraScript/iconScale.hx")
+		addLuaScript("extraScript/vslice-hold.lua")
     end
 
     if enable then
-        if runMode == 'VSlice Mode' then
+        if runMode == 'Auto' then
+			if originalHealthBar == true then
+				addLuaScript('extraScript/lerp-VSlice.lua')
+			else
+				addLuaScript('extraScript/lerp-IL.lua')
+			end
+        elseif runMode == 'VSlice Mode' then
             addLuaScript('extraScript/lerp-VSlice.lua')
         elseif runMode == 'UTB Old Mode' then
             addLuaScript('extraScript/lerp-old.lua')

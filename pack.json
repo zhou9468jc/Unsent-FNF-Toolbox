@@ -1,6 +1,6 @@
 {
     "name": "Unsent's toolbox",
-    "description": "Version: 2.9\n\nA developer and extra functions toolbox designed for NovaFlare Engine 1.2.x.\n\nGitHub Repository:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/\n\nUpdate Log:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases/tag/v2.9",
+    "description": "Version: 3.0\n\nA developer and extra functions toolbox designed for NovaFlare Engine 1.2.x.\n\nGitHub Repository:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/\n\nUpdate Log:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases/tag/v3.0",
     "restart": true,
     "runsGlobally": true,
     "color": [
@@ -8,7 +8,7 @@
         188,
         144
     ],
-    "UTB_version": "2.9",
-    "UTB_discription_Chinese": "Version2.9\n本版本添加了版本检测，欢迎页面以及成就系统以及修复一些bug。",
-    "UTB_discription_English": "Version2.9\nAdded version checking, a welcome screen, and an achievement system. Fixed several bugs."
+    "UTB_version": "3.0",
+    "UTB_discription_Chinese": "Version3.0\n本版本添加了进行了一些优化以及修复一些bug。",
+    "UTB_discription_English": "Version 3.0\nThis version adds some optimizations and fixes some bugs."
 }

@@ -1,6 +1,8 @@
+
 import options.base.ModSettingsSubState;
 import tjson.TJSON;
 import flixel.FlxG;
+import flixel.FlxCamera;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
@@ -8,16 +10,18 @@ import flixel.util.FlxTimer;
 
 var openingSettings:Bool = false;
 var errorVisible:Bool = false;
+
 var loadingOverlay:FlxSprite = null;
 var loadingText:FlxText = null;
+var overlayCamera:FlxCamera = null;
 var overlayParent:Dynamic = null;
+
 var modRoot:String = null;
 var modName:String = null;
 
 // ============================================================
 // 自动识别模组根目录
 // ============================================================
-
 
 function detectModRoot():Bool {
     modRoot = null;
@@ -77,7 +81,45 @@ function detectModRoot():Bool {
 
     return false;
 }
-	
+
+// ============================================================
+// 创建独立最高层 Camera
+// ============================================================
+
+function createOverlayCamera() {
+    if (overlayCamera != null) return;
+
+    overlayCamera = new FlxCamera();
+    overlayCamera.bgColor = FlxColor.TRANSPARENT;
+
+    FlxG.cameras.add(overlayCamera, false);
+
+    bringOverlayToFront();
+
+    trace("[UTB Settings] Overlay Camera created.");
+}
+
+// ============================================================
+// 强制将独立 Camera 放到最后
+// ============================================================
+
+function bringOverlayToFront() {
+    if (overlayCamera == null) return;
+
+    try {
+        var cameras = FlxG.cameras.list;
+
+        if (cameras == null) return;
+
+        // Camera 列表最后一个作为最高绘制层
+        if (cameras.indexOf(overlayCamera) >= 0) {
+            cameras.remove(overlayCamera);
+            cameras.push(overlayCamera);
+        }
+    } catch (e:Dynamic) {
+        trace("[UTB Settings] Camera ordering error: " + e);
+    }
+}
 
 // ============================================================
 // 显示遮罩
@@ -87,20 +129,53 @@ function showOverlay(message:String) {
     var state = FlxG.state;
     if (state == null) return;
 
+    hideOverlay();
+
     overlayParent = state;
 
+    // 创建独立 Camera
+    createOverlayCamera();
+
+    // 黑色遮罩
     loadingOverlay = new FlxSprite();
-    loadingOverlay.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+    loadingOverlay.makeGraphic(
+        FlxG.width,
+        FlxG.height,
+        FlxColor.BLACK
+    );
     loadingOverlay.alpha = 0.88;
     loadingOverlay.scrollFactor.set();
+    loadingOverlay.cameras = [overlayCamera];
+
     state.add(loadingOverlay);
 
-    loadingText = new FlxText(40, 0, FlxG.width - 80, message);
-    loadingText.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.WHITE, "center");
+    // 遮罩文字
+    loadingText = new FlxText(
+        40,
+        0,
+        FlxG.width - 80,
+        message
+    );
+
+    loadingText.setFormat(
+        Paths.font("vcr.ttf"),
+        22,
+        FlxColor.WHITE,
+        "center"
+    );
+
     loadingText.screenCenter();
     loadingText.scrollFactor.set();
+    loadingText.cameras = [overlayCamera];
+
     state.add(loadingText);
+
+    bringOverlayToFront();
 }
+
+// ============================================================
+// 隐藏遮罩并释放 Camera
+// ============================================================
 
 function hideOverlay() {
     if (overlayParent != null) {
@@ -114,6 +189,18 @@ function hideOverlay() {
     loadingOverlay = null;
     loadingText = null;
     overlayParent = null;
+
+    // 移除独立 Camera
+    if (overlayCamera != null) {
+        try {
+            FlxG.cameras.remove(overlayCamera, false);
+            overlayCamera.destroy();
+        } catch (e:Dynamic) {
+            trace("[UTB Settings] Camera cleanup error: " + e);
+        }
+
+        overlayCamera = null;
+    }
 }
 
 // ============================================================
@@ -327,6 +414,10 @@ function onCreate() {
 // ============================================================
 
 function onUpdate(elapsed:Float) {
+    // 每帧检查独立 Camera 的位置
+    if (overlayCamera != null)
+        bringOverlayToFront();
+
     // 错误遮罩关闭
     if (errorVisible) {
         if (FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.ESCAPE) {

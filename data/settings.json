@@ -284,8 +284,9 @@
 		"format": "  %v",
 		"type": "string",
 		"description": "Configure how the health bar smoothing behaves.\n设置血条缓动的运作模式。\nIL = VS Impostor Legacy",
-		"value": "IL Mode",
+		"value": "Auto",
 		"options": [
+			"Auto",
 			"IL Mode",
 			"VSlice Mode",
 			"UTB Old Mode"
@@ -429,9 +430,10 @@
 		"options": [
 			"Engine",
 			"V-Slice Mobile",
-			"UTB Punishment",
+			"UTB Punishment"
 		]
 	},
+// 注意：PE的json解析器允许这样的注释且不会报错！
 //	{
 //		"save": "ghostTapPunishment",
 //		"name": "Ghost Tap Punishment",
@@ -573,13 +575,6 @@
 		"name": "One Note(Beta)",
 		"type": "bool",
 		"description": "Merge the four player note lanes into one lane. Any direction key can hit notes, simultaneous notes are merged into one, and Sustain Notes are automatically completed.\n开启后可以玩到冰与火之舞，用一个键玩FNF。",
-		"value": false
-	},
-	{
-		"save": "betterScreenBeat",
-		"name": "Better Screen Beat",
-		"type": "bool",
-		"description": "Add camera zoom on hit and screen shake on miss\n按下音符时镜头缩放，Miss 时屏幕震动。",
 		"value": false
 	},
 	{

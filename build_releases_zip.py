@@ -40,6 +40,7 @@ EXCLUDE_FILES = {
     "build_releases_zip.py",
     "README.md",
     "update_version.py",
+    ".gitignore",
 }
 
 # Exclude files by filename pattern.

@@ -83,12 +83,41 @@ function updateMouseText():Void {
         var my:Int = Std.int(stage.mouseY);
 
         mouseText.text = "X: " + mx + "\nY: " + my;
-        mouseText.x = mx + 16;
-        mouseText.y = my + 16;
 
+        var offset:Float = 16;
+        var sw:Float = stage.stageWidth;
+        var sh:Float = stage.stageHeight;
+
+        // 默认显示在鼠标右下方
+        var tx:Float = mx + offset;
+        var ty:Float = my + offset;
+
+        // 右侧空间不足时，显示在鼠标左侧
+        if (tx + mouseText.width > sw)
+            tx = mx - mouseText.width - offset;
+
+        // 下方空间不足时，显示在鼠标上方
+        if (ty + mouseText.height > sh)
+            ty = my - mouseText.height - offset;
+
+        // 最终边界限制，防止文字框超出屏幕
+        if (tx < 0) tx = 0;
+        if (ty < 0) ty = 0;
+
+        if (tx + mouseText.width > sw)
+            tx = Math.max(0, sw - mouseText.width);
+
+        if (ty + mouseText.height > sh)
+            ty = Math.max(0, sh - mouseText.height);
+
+        mouseText.x = tx;
+        mouseText.y = ty;
+
+        // 确保坐标文字始终位于最顶层
         var count:Int = stage.numChildren;
         if (count > 0 && stage.getChildIndex(mouseText) != count - 1)
             stage.setChildIndex(mouseText, count - 1);
+
     } catch (e:Dynamic) {
         trace("[MouseXY] Update failed: " + e);
     }
