@@ -178,9 +178,14 @@ function onCountdownTick(c)
 end
 
 function onEvent(n,v,b)
+    local v1 = string.lower(v or "")
 	if n == "Change Character" and not contains(b,"unsent") then
-		Dboyfriend = getProperty('boyfriend.curCharacter') or ''
-		Ddad = getProperty('dad.curCharacter') or ''
-		Dgf = getProperty('gf.curCharacter') or ''
+		if v1 == "dad" or v1 == "opponent" or v1 == "1" then
+			Ddad = getProperty('dad.curCharacter') or ''
+		elseif v1 == "gf" or v1 == "girlfriend" or v1 == "2" then
+			Dgf = getProperty('gf.curCharacter') or ''
+		else
+			Dboyfriend = getProperty('boyfriend.curCharacter') or ''
+		end
 	end
 end
