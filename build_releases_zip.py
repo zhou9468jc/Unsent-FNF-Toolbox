@@ -29,6 +29,7 @@ EXCLUDE_DIRS = {
     "NoBuildFiles",
     "神秘远古版本😈",
     "有用的小脚本",
+    "__wiki",
 }
 
 # Exclude specific files.

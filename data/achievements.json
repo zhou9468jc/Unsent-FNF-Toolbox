@@ -6,20 +6,26 @@
 	},
 	{
 		"save": "faxian",
-		"name": "Caught! 被发现了！",
+		"name": "CAUGHT! 被发现了！",
 		"description": "OH MY GOD!!!  不是哥们?",
 		"hidden": true
 	},
 	{
 		"save": "showcase",
-		"name": "Handcraftism 手搓主义",
+		"name": "Do it YOURSELF? 自己来吗？",
 		"description": "Try to Disable Botplay on Showcase Mode.  尝试在展示模式关闭Botplay。"
 	},
 	{
 		"save": "press100",
-		"name": "What you DO?! 你在干什么？！",
-		"description": "Use Toolbox Shortcut Key 100 times on a song.  在一局使用工具箱快捷键100次",
-		"maxScore": 100,
+		"name": "What-are-you-DOING?! 你在干什么？！",
+		"description": "Use Toolbox Shortcut Key 500 times on a song.  在一局使用工具箱快捷键500次",
+		"maxScore": 500,
 		"maxDecimals": 0
+	},
+	{
+		"save": "scroll100",
+		"name": "Faster-than-light 超光速",
+		"description": "Congratulations on reaching faster-than-light speed in a song!  恭喜你在一首歌曲中达到了超光速！\nUse the toolbox in a song to set the scroll speed to 100.  在一首歌曲中使用工具箱将滚动速度设为100",
+		"hidden": true
 	}
 ]

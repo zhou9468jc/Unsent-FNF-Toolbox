@@ -9,7 +9,7 @@
 -- ============================================================
 local TAG_PREFIX = 'UnsentToolbox_Rating_'
 
-local fileDir = 'Rattings/'
+local fileDir = ''
 local fileSCL = 1.05
 local numDir = ''
 local numSCL = 0.98
@@ -77,6 +77,7 @@ end
 -- ============================================================
 
 local function preloadRatingImages()
+	-- Current Mod > Global Mods > Engine Assets
     precacheImage(fileDir .. 'shit' .. tipe)
     precacheImage(fileDir .. 'bad' .. tipe)
     precacheImage(fileDir .. 'good' .. tipe)
@@ -325,11 +326,8 @@ end
 -- ============================================================
 
 local function createRating(rating, uid)
-    local ratingImg = 'marvelous'
-
-    if rating == 'sick' then
-        ratingImg = 'sick'
-    elseif rating == 'good' then
+    local ratingImg = 'sick'
+    if rating == 'good' then
         ratingImg = 'good'
     elseif rating == 'bad' then
         ratingImg = 'bad'
@@ -493,10 +491,10 @@ function onCreatePost()
     ) == true
 
     if isPixelStage then
-        fileDir = 'pixelUI/Rattings/'
+        fileDir = 'pixelUI/'
         fileSCL = 7.05
 
-        numDir = 'pixelUI/Rattings/'
+        numDir = 'pixelUI/'
         numSCL = 10
 
         tipe = ''

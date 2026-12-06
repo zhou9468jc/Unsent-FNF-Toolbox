@@ -532,7 +532,9 @@ local function changeScrollSpeed(amount)
 	if newSpeed == scrollSpeedValue then
 		return
 	end
-
+	if newSpeed >= 100 then
+		unlockAchievement("scroll100")
+	end
 
 	scrollSpeedValue =
 		newSpeed
@@ -1038,8 +1040,8 @@ function onUpdate(elapsed)
         return
     end
 	
-	if shortcutUse >= 100 then
-		setAchievementScore("press100",100)
+	if shortcutUse >= 500 then
+		setAchievementScore("press100",500)
 	end
 
     keyCooldown = math.max(
