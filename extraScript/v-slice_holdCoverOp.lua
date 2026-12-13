@@ -6,32 +6,103 @@
 -- Hold animation only
 -- No Start / End animation
 --
--- Uses the same assets as Player Hold Cover
+-- RGB:
+-- Disable Note RGB = true  -> Original individual assets
+-- Disable Note RGB = false -> Shared shader asset
 -- ============================================================
-
 
 -- ============================================================
 -- Settings
 -- ============================================================
+
 local limit = 50
 local enableHoldCover = getModSetting('holdCover')
 
 if enableHoldCover == nil then
-	enableHoldCover = true
+    enableHoldCover = true
 end
 
 local holdCoverOffsetX = getModSetting('holdCoverOffsetX')
-
 if holdCoverOffsetX == nil then
-	holdCoverOffsetX = 0
+    holdCoverOffsetX = 0
 end
 
 local holdCoverOffsetY = getModSetting('holdCoverOffsetY')
-
 if holdCoverOffsetY == nil then
-	holdCoverOffsetY = 0
+    holdCoverOffsetY = 0
 end
 
+-- ============================================================
+-- RGB Settings
+-- ============================================================
+
+local disableNoteRGB = false
+local arrowShaderInitialized = false
+
+local function readDisableNoteRGB()
+    local value = getPropertyFromClass('states.PlayState', 'SONG.disableNoteRGB')
+
+    if value == true or value == 1 or value == 'true' or getModSetting('disableCoverRGB') == true then
+        return true
+    end
+
+    return false
+end
+
+local function colorToRGB(color)
+    color = tonumber(color)
+
+    if color == nil then
+        return {1, 1, 1}
+    end
+
+    color = color % 4294967296
+
+    return {
+        math.floor(color / 65536) % 256 / 255,
+        math.floor(color / 256) % 256 / 255,
+        color % 256 / 255
+    }
+end
+
+local function applyArrowRGBShader(tag, direction)
+    if disableNoteRGB then
+        return false
+    end
+
+    local success, err = pcall(function()
+        if not arrowShaderInitialized then
+            initLuaShader('arrowRGB')
+            arrowShaderInitialized = true
+        end
+
+        local path =
+            'opponentStrums.members[' ..
+            direction ..
+            '].rgbShader.r'
+
+        local arrowColor = getProperty(path)
+
+        if arrowColor == nil then
+            error('Cannot read opponent arrow RGB: ' .. path)
+        end
+
+        setSpriteShader(tag, 'arrowRGB')
+
+        setShaderFloatArray(
+            tag,
+            'arrowColor',
+            colorToRGB(arrowColor)
+        )
+    end)
+
+    if not success then
+        debugPrint('Opponent Hold Cover Shader Error: ' .. tostring(err))
+        return false
+    end
+
+    return true
+end
 
 -- ============================================================
 -- Base Offset
@@ -43,12 +114,11 @@ end
 -- ============================================================
 
 local baseOffset = {
-	[0] = {-108, -98},
-	[1] = {-108, -98},
-	[2] = {-108, -98},
-	[3] = {-108, -98}
+    [0] = {-108, -98},
+    [1] = {-108, -98},
+    [2] = {-108, -98},
+    [3] = {-108, -98}
 }
-
 
 -- ============================================================
 -- Variables
@@ -58,250 +128,202 @@ local opponentCovers = {}
 local opponentActive = {}
 local opponentEndTimers = {}
 
-
 -- ============================================================
 -- Hold Cover Configuration
 -- ============================================================
 
 local coverData = {
-	[0] = {
-		image = 'holdCoverPurple',
-		hold = 'holdCoverPurple'
-	},
-	[1] = {
-		image = 'holdCoverBlue',
-		hold = 'holdCoverBlue'
-	},
-	[2] = {
-		image = 'holdCoverGreen',
-		hold = 'holdCoverGreen'
-	},
-	[3] = {
-		image = 'holdCoverRed',
-		hold = 'holdCoverRed'
-	}
-}
+    [0] = {
+        oldImage = 'holdCoverPurple',
+        image = 'holdCover-shader',
+        hold = 'holdCoverPurple'
+    },
 
+    [1] = {
+        oldImage = 'holdCoverBlue',
+        image = 'holdCover-shader',
+        hold = 'holdCoverBlue'
+    },
+
+    [2] = {
+        oldImage = 'holdCoverGreen',
+        image = 'holdCover-shader',
+        hold = 'holdCoverGreen'
+    },
+
+    [3] = {
+        oldImage = 'holdCoverRed',
+        image = 'holdCover-shader',
+        hold = 'holdCoverRed'
+    }
+}
 
 -- ============================================================
 -- Update Opponent Hold Cover Alpha
---
--- If opponent strum is hidden or alpha = 0:
--- Cover is completely hidden.
---
--- Otherwise:
---
--- Normal:
--- Opponent Strum Alpha * 1.5
---
--- Showcase:
--- Showcase Strum Alpha * 1.5
 -- ============================================================
 
 local function updateShowcaseAlpha(direction)
+    local tag = opponentCovers[direction]
 
-	local tag = opponentCovers[direction]
+    if not tag then
+        return
+    end
 
-	if not tag then
-		return
-	end
+    local strum =
+        'opponentStrums.members[' .. direction .. ']'
 
-	local strum =
-		'opponentStrums.members[' .. direction .. ']'
+    local strumVisible = true
+    local strumAlpha = 1
 
-	local strumVisible = true
-	local strumAlpha = 1
+    local visibleValue = getProperty(strum .. '.visible')
 
-	local visibleValue =
-		getProperty(strum .. '.visible')
+    if visibleValue ~= nil then
+        strumVisible = visibleValue
+    end
 
-	if visibleValue ~= nil then
-		strumVisible = visibleValue
-	end
+    local alphaValue = getProperty(strum .. '.alpha')
 
-	local alphaValue =
-		getProperty(strum .. '.alpha')
+    if alphaValue ~= nil then
+        strumAlpha = tonumber(alphaValue) or 0
+    end
 
-	if alphaValue ~= nil then
-		strumAlpha = tonumber(alphaValue) or 0
-	end
+    -- 对手箭头隐藏或透明度为 0
+    if not strumVisible or strumAlpha <= 0 then
+        setProperty(tag .. '.alpha', 0)
+        setProperty(tag .. '.visible', false)
+        return
+    end
 
-	-- 对手箭头隐藏或透明度为 0
-	if not strumVisible or strumAlpha <= 0 then
-		setProperty(tag .. '.alpha', 0)
-		setProperty(tag .. '.visible', false)
-		return
-	end
+    local alpha = 1
+    local showcase = getModSetting('showCaseMode')
 
-	local alpha = 1
+    if showcase then
+        alpha = getModSetting('showCaseStrumAlpha')
 
-	local showcase =
-		getModSetting('showCaseMode')
+        if alpha == nil then
+            alpha = 0
+        end
 
-	-- Showcase模式
-	if showcase then
-		alpha =
-			getModSetting('showCaseStrumAlpha')
+        alpha = tonumber(alpha) or 0
+    else
+        alpha = strumAlpha
+    end
 
-		if alpha == nil then
-			alpha = 0
-		end
+    alpha = math.min(1, alpha * 1.5)
 
-		alpha = tonumber(alpha) or 0
-	else
-		-- 普通模式跟随对手箭头透明度
-		alpha = strumAlpha
-	end
+    if alpha <= 0 then
+        setProperty(tag .. '.alpha', 0)
+        setProperty(tag .. '.visible', false)
+        return
+    end
 
-	alpha =
-		math.min(
-			1,
-			alpha * 1.5
-		)
-
-	-- 最终 Alpha 为 0 时也完全隐藏
-	if alpha <= 0 then
-		setProperty(tag .. '.alpha', 0)
-		setProperty(tag .. '.visible', false)
-		return
-	end
-
-	setProperty(tag .. '.alpha', alpha)
-
+    setProperty(tag .. '.alpha', alpha)
 end
-
 
 local function updateAllShowcaseAlpha()
-
-	for direction = 0, 3 do
-		updateShowcaseAlpha(direction)
-	end
-
+    for direction = 0, 3 do
+        updateShowcaseAlpha(direction)
+    end
 end
-
 
 -- ============================================================
 -- Create Opponent Cover
 -- ============================================================
 
 local function makeOpponentCover(direction)
+    local data = coverData[direction]
 
-	local data =
-		coverData[direction]
+    if not data then
+        return
+    end
 
-	if not data then
-		return
-	end
+    local tag = 'opponentHoldCover' .. direction
 
-	local tag =
-		'opponentHoldCover' .. direction
+    -- 根据 Disable Note RGB 选择素材
+    local image = disableNoteRGB and data.oldImage or data.image
 
-	makeAnimatedLuaSprite(
-		tag,
-		data.image,
-		0,
-		0
-	)
+    makeAnimatedLuaSprite(tag, image, 0, 0)
 
-	addAnimationByPrefix(
-		tag,
-		'hold',
-		data.hold,
-		24,
-		true
-	)
+    addAnimationByPrefix(
+        tag,
+        'hold',
+        data.hold,
+        24,
+        true
+    )
 
-	setObjectCamera(
-		tag,
-		'hud'
-	)
+    setObjectCamera(tag, 'hud')
+    setObjectOrder(tag, 10001)
 
-	setObjectOrder(
-		tag,
-		10001
-	)
+    setProperty(tag .. '.visible', false)
+    setProperty(tag .. '.alpha', 0)
 
-	setProperty(
-		tag .. '.visible',
-		false
-	)
+    addLuaSprite(tag, true)
 
-	-- Avoid flashing when created
-	setProperty(
-		tag .. '.alpha',
-		0
-	)
+    opponentCovers[direction] = tag
+    opponentActive[direction] = false
+    opponentEndTimers[direction] = nil
 
-	addLuaSprite(
-		tag,
-		true
-	)
-
-	opponentCovers[direction] = tag
-	opponentActive[direction] = false
-	opponentEndTimers[direction] = nil
-
+    -- 只在 RGB 模式下应用 Shader
+    if not disableNoteRGB then
+        applyArrowRGBShader(tag, direction)
+    end
 end
-
 
 -- ============================================================
 -- Create All Opponent Covers
 -- ============================================================
 
 function onCreatePost()
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
+    disableNoteRGB = readDisableNoteRGB()
 
-	for direction = 0, 3 do
-		makeOpponentCover(direction)
-	end
+	runHaxeCode([[
+		trace("Hold Cover (Opponent): " + (]] ..
+		(disableNoteRGB and 'true' or 'false') ..
+		[[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
+	]])
 
-	updateAllShowcaseAlpha()
+    for direction = 0, 3 do
+        makeOpponentCover(direction)
+    end
 
+    updateAllShowcaseAlpha()
 end
-
 
 -- ============================================================
 -- Update Opponent Cover Position
---
--- Opponent Strum Position
--- + Base Offset
--- + Shared Offset
 -- ============================================================
 
 local function updateCoverPosition(direction)
+    local tag = opponentCovers[direction]
 
-	local tag =
-		opponentCovers[direction]
+    if not tag then
+        return
+    end
 
-	if not tag then
-		return
-	end
+    local strum =
+        'opponentStrums.members[' .. direction .. ']'
 
-	local strum =
-		'opponentStrums.members[' .. direction .. ']'
+    local offset = baseOffset[direction]
 
-	local offset =
-		baseOffset[direction]
+    setProperty(
+        tag .. '.x',
+        getProperty(strum .. '.x')
+        + offset[1]
+        + holdCoverOffsetX
+    )
 
-	setProperty(
-		tag .. '.x',
-		getProperty(strum .. '.x')
-		+ offset[1]
-		+ holdCoverOffsetX
-	)
-
-	setProperty(
-		tag .. '.y',
-		getProperty(strum .. '.y')
-		+ offset[2]
-		+ holdCoverOffsetY
-	)
-
+    setProperty(
+        tag .. '.y',
+        getProperty(strum .. '.y')
+        + offset[2]
+        + holdCoverOffsetY
+    )
 end
-
 
 -- ============================================================
 -- Start Opponent Hold
@@ -310,296 +332,203 @@ end
 -- No Start / End animation.
 -- ============================================================
 
-local function startCover(
-	direction,
-	sustainLength
-)
+local function startCover(direction, sustainLength)
+    if not sustainLength or sustainLength <= limit then
+        return
+    end
 
-	if not sustainLength or sustainLength <= limit then
-		return
-	end
+    local tag = opponentCovers[direction]
 
-	local tag =
-		opponentCovers[direction]
+    if not tag then
+        return
+    end
 
-	if not tag then
-		return
-	end
+    local oldTimer = opponentEndTimers[direction]
 
-	local oldTimer =
-		opponentEndTimers[direction]
+    if oldTimer then
+        cancelTimer(oldTimer)
+        opponentEndTimers[direction] = nil
+    end
 
-	if oldTimer then
-		cancelTimer(oldTimer)
-		opponentEndTimers[direction] = nil
-	end
+    local timerName = 'opponentHoldCoverEnd' .. direction
 
-	local timerName =
-		'opponentHoldCoverEnd' .. direction
+    opponentEndTimers[direction] = timerName
 
-	opponentEndTimers[direction] =
-		timerName
+    updateCoverPosition(direction)
+    updateShowcaseAlpha(direction)
 
-	updateCoverPosition(direction)
-	updateShowcaseAlpha(direction)
+    if getProperty(tag .. '.alpha') <= 0 then
+        setProperty(tag .. '.visible', false)
+        opponentEndTimers[direction] = nil
+        return
+    end
 
-	-- 如果箭头当前隐藏，则不启动 Cover
-	if getProperty(tag .. '.alpha') <= 0 then
-		setProperty(tag .. '.visible', false)
-		return
-	end
+    setProperty(tag .. '.visible', true)
 
-	setProperty(
-		tag .. '.visible',
-		true
-	)
+    playAnim(tag, 'hold', true)
 
-	playAnim(
-		tag,
-		'hold',
-		true
-	)
+    opponentActive[direction] = true
 
-	opponentActive[direction] = true
+    local rate = getProperty('playbackRate')
 
-	local rate =
-		getProperty('playbackRate')
+    if type(rate) ~= 'number' or rate <= 0 then
+        rate = 1
+    end
 
-	if type(rate) ~= 'number' or rate <= 0 then
-		rate = 1
-	end
+    local duration =
+        ((sustainLength / 1000) / rate) - (0.100 / rate)
 
-	local duration =
-		((sustainLength / 1000) / rate) - (0.100 / rate)
-
-	runTimer(
-		timerName,
-		duration
-	)
-
+    runTimer(timerName, duration)
 end
-
 
 -- ============================================================
 -- End Opponent Hold
 -- ============================================================
 
 local function endCover(direction)
+    local tag = opponentCovers[direction]
 
-	local tag =
-		opponentCovers[direction]
+    if not tag then
+        return
+    end
 
-	if not tag then
-		return
-	end
+    if not opponentActive[direction] then
+        return
+    end
 
-	if not opponentActive[direction] then
-		return
-	end
+    opponentActive[direction] = false
+    opponentEndTimers[direction] = nil
 
-	opponentActive[direction] = false
-	opponentEndTimers[direction] = nil
-
-	setProperty(
-		tag .. '.visible',
-		false
-	)
-
+    setProperty(tag .. '.visible', false)
 end
-
 
 -- ============================================================
 -- Opponent Note Hit
 -- ============================================================
 
-function opponentNoteHit(
-	id,
-	direction,
-	noteType,
-	isSustainNote
-)
+function opponentNoteHit(id, direction, noteType, isSustainNote)
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
+    -- Sustain ticks do not restart cover
+    if isSustainNote then
+        return
+    end
 
-	-- Sustain ticks do not restart cover
-	if isSustainNote then
-		return
-	end
+    local sustainLength = 0
 
-	local sustainLength = 0
+    local value = getPropertyFromGroup(
+        'notes',
+        id,
+        'sustainLength'
+    )
 
-	local value =
-		getPropertyFromGroup(
-			'notes',
-			id,
-			'sustainLength'
-		)
+    if value ~= nil then
+        sustainLength = tonumber(value) or 0
+    end
 
-	if value ~= nil then
-		sustainLength =
-			tonumber(value) or 0
-	end
+    if sustainLength <= 0 then
+        return
+    end
 
-	if sustainLength <= 0 then
-		return
-	end
-
-	startCover(
-		direction,
-		sustainLength
-	)
-
+    startCover(direction, sustainLength)
 end
-
 
 -- ============================================================
 -- Update
 -- ============================================================
 
 function onUpdate(elapsed)
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
+    updateAllShowcaseAlpha()
 
-	-- Update alpha continuously
-	updateAllShowcaseAlpha()
+    for direction = 0, 3 do
+        local tag = opponentCovers[direction]
 
-	for direction = 0, 3 do
+        if tag and opponentActive[direction] then
+            updateCoverPosition(direction)
 
-		local tag =
-			opponentCovers[direction]
+            if getProperty(tag .. '.alpha') <= 0 then
+                setProperty(tag .. '.visible', false)
+            else
+                setProperty(tag .. '.visible', true)
 
-		if tag and opponentActive[direction] then
+                local animName = getProperty(
+                    tag .. '.animation.curAnim.name'
+                )
 
-			updateCoverPosition(direction)
-
-			-- 对手箭头隐藏时，立即停止显示 Cover
-			if getProperty(tag .. '.alpha') <= 0 then
-				setProperty(
-					tag .. '.visible',
-					false
-				)
-			else
-				setProperty(
-					tag .. '.visible',
-					true
-				)
-
-				local animName =
-					getProperty(
-						tag .. '.animation.curAnim.name'
-					)
-
-				if animName ~= 'hold' then
-					playAnim(
-						tag,
-						'hold',
-						true
-					)
-				end
-			end
-
-		end
-
-	end
-
+                if animName ~= 'hold' then
+                    playAnim(tag, 'hold', true)
+                end
+            end
+        end
+    end
 end
-
 
 -- ============================================================
 -- Timer
 -- ============================================================
 
 function onTimerCompleted(tag)
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
-
-	for direction = 0, 3 do
-
-		if tag == opponentEndTimers[direction] then
-			endCover(direction)
-			return
-		end
-
-	end
-
+    for direction = 0, 3 do
+        if tag == opponentEndTimers[direction] then
+            endCover(direction)
+            return
+        end
+    end
 end
-
 
 -- ============================================================
 -- Opponent Miss
 -- ============================================================
 
-function opponentNoteMiss(
-	id,
-	direction,
-	noteType,
-	isSustainNote
-)
+function opponentNoteMiss(id, direction, noteType, isSustainNote)
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
+    if opponentActive[direction] then
+        local oldTimer = opponentEndTimers[direction]
 
-	if opponentActive[direction] then
+        if oldTimer then
+            cancelTimer(oldTimer)
+        end
 
-		local oldTimer =
-			opponentEndTimers[direction]
+        opponentEndTimers[direction] = nil
 
-		if oldTimer then
-			cancelTimer(oldTimer)
-		end
-
-		opponentEndTimers[direction] = nil
-
-		endCover(direction)
-
-	end
-
+        endCover(direction)
+    end
 end
-
 
 -- ============================================================
 -- Cleanup
 -- ============================================================
 
 function onDestroy()
+    if not enableHoldCover then
+        return
+    end
 
-	if not enableHoldCover then
-		return
-	end
+    for direction = 0, 3 do
+        local timerName = opponentEndTimers[direction]
 
-	for direction = 0, 3 do
+        if timerName then
+            cancelTimer(timerName)
+        end
 
-		local timerName =
-			opponentEndTimers[direction]
+        local tag = opponentCovers[direction]
 
-		if timerName then
-			cancelTimer(timerName)
-		end
-
-		local tag =
-			opponentCovers[direction]
-
-		if tag then
-
-			setProperty(
-				tag .. '.alpha',
-				0
-			)
-
-			setProperty(
-				tag .. '.visible',
-				false
-			)
-
-		end
-
-	end
-
+        if tag then
+            setProperty(tag .. '.alpha', 0)
+            setProperty(tag .. '.visible', false)
+        end
+    end
 end

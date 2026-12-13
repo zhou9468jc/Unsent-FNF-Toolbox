@@ -1,13 +1,14 @@
+
 -- ============================================================
 -- Unsent's Hold Cover
 -- V-Slice-style hold cover effect
--- Optimized Animation & Property Updates
+-- Legacy Assets + Shared RGB Shader Atlas
 -- ============================================================
 
 -- ============================================================
 -- Settings
 -- ============================================================
-local limit = 50
+
 local enableHoldCover = getModSetting('holdCover')
 if enableHoldCover == nil then enableHoldCover = true end
 
@@ -16,9 +17,6 @@ if holdCoverOffsetX == nil then holdCoverOffsetX = 0 end
 
 local holdCoverOffsetY = getModSetting('holdCoverOffsetY')
 if holdCoverOffsetY == nil then holdCoverOffsetY = 0 end
-
--- Animation FPS
-local COVER_FPS = 24
 
 -- ============================================================
 -- Debug Mode
@@ -52,9 +50,11 @@ local baseOffset = {
 local covers = {}
 local active = {}
 local endTimers = {}
-local lastAlpha = {}
 
 local debugTextTag = 'holdCoverDebugText'
+
+local disableNoteRGB = false
+local arrowShaderInitialized = false
 
 -- ============================================================
 -- Hold Cover Configuration
@@ -62,25 +62,32 @@ local debugTextTag = 'holdCoverDebugText'
 
 local coverData = {
     [0] = {
-        image = 'holdCoverPurple',
+        oldImage = 'holdCoverPurple',
+        image = 'holdCover-shader',
         start = 'holdCoverStartPurple',
         hold = 'holdCoverPurple',
         finish = 'holdCoverEndPurple'
     },
+
     [1] = {
-        image = 'holdCoverBlue',
+        oldImage = 'holdCoverBlue',
+        image = 'holdCover-shader',
         start = 'holdCoverStartBlue',
         hold = 'holdCoverBlue',
         finish = 'holdCoverEndBlue'
     },
+
     [2] = {
-        image = 'holdCoverGreen',
+        oldImage = 'holdCoverGreen',
+        image = 'holdCover-shader',
         start = 'holdCoverStartGreen',
         hold = 'holdCoverGreen',
         finish = 'holdCoverEndGreen'
     },
+
     [3] = {
-        image = 'holdCoverRed',
+        oldImage = 'holdCoverRed',
+        image = 'holdCover-shader',
         start = 'holdCoverStartRed',
         hold = 'holdCoverRed',
         finish = 'holdCoverEndRed'
@@ -88,18 +95,71 @@ local coverData = {
 }
 
 -- ============================================================
+-- Arrow RGB Shader
+-- ============================================================
+
+local function colorToRGB(color)
+    color = tonumber(color)
+
+    if color == nil then
+        return {1, 1, 1}
+    end
+
+    color = color % 4294967296
+
+    return {
+        math.floor(color / 65536) % 256 / 255,
+        math.floor(color / 256) % 256 / 255,
+        color % 256 / 255
+    }
+end
+
+local function applyArrowRGBShader(tag, direction)
+    if disableNoteRGB then
+        return false
+    end
+
+    local success, err = pcall(function()
+        if not arrowShaderInitialized then
+            initLuaShader('arrowRGB')
+            arrowShaderInitialized = true
+        end
+
+        local path = 'playerStrums.members[' .. direction .. '].rgbShader.r'
+        local arrowColor = getProperty(path)
+
+        if arrowColor == nil then
+            error('Cannot read arrow RGB color: ' .. path)
+        end
+
+        setSpriteShader(tag, 'arrowRGB')
+        setShaderFloatArray(tag, 'arrowColor', colorToRGB(arrowColor))
+    end)
+
+    if not success then
+        debugPrint('Hold Cover Shader Error: ' .. tostring(err))
+        return false
+    end
+
+    return true
+end
+
+-- ============================================================
 -- Keyboard Detection
 -- ============================================================
 
 local function isDirectionPressed(direction)
-    local keys = {
-        [0] = 'LEFT',
-        [1] = 'DOWN',
-        [2] = 'UP',
-        [3] = 'RIGHT'
-    }
+    if direction == 0 then
+        return keyboardPressed('LEFT')
+    elseif direction == 1 then
+        return keyboardPressed('DOWN')
+    elseif direction == 2 then
+        return keyboardPressed('UP')
+    elseif direction == 3 then
+        return keyboardPressed('RIGHT')
+    end
 
-    return keyboardPressed(keys[direction])
+    return false
 end
 
 -- ============================================================
@@ -107,9 +167,18 @@ end
 -- ============================================================
 
 local function getDebugMoveAmount()
-    if keyboardPressed('ALT') then return 32 end
-    if keyboardPressed('CONTROL') then return 8 end
-    if keyboardPressed('SHIFT') then return 4 end
+    if keyboardPressed('ALT') then
+        return 32
+    end
+
+    if keyboardPressed('CONTROL') then
+        return 8
+    end
+
+    if keyboardPressed('SHIFT') then
+        return 4
+    end
+
     return 1
 end
 
@@ -118,7 +187,9 @@ end
 -- ============================================================
 
 local function updateDebugText()
-    if not debugMode then return end
+    if not debugMode then
+        return
+    end
 
     local text =
         'Hold Cover Offset Debug\n' ..
@@ -127,12 +198,20 @@ local function updateDebugText()
 
     for direction = 0, 3 do
         local offset = baseOffset[direction]
-        local prefix = direction == debugSelectedDirection and '> ' or '  '
+        local prefix = '  '
+
+        if direction == debugSelectedDirection then
+            prefix = '> '
+        end
 
         text = text ..
-            prefix .. debugDirectionNames[direction] ..
-            '   X: ' .. tostring(offset[1]) ..
-            '   Y: ' .. tostring(offset[2]) .. '\n'
+            prefix ..
+            debugDirectionNames[direction] ..
+            '   X: ' ..
+            tostring(offset[1]) ..
+            '   Y: ' ..
+            tostring(offset[2]) ..
+            '\n'
     end
 
     setTextString(debugTextTag, text)
@@ -143,7 +222,9 @@ end
 -- ============================================================
 
 local function createDebugText()
-    if not debugMode then return end
+    if not debugMode then
+        return
+    end
 
     makeLuaText(debugTextTag, '', 0, 20, 20)
     setTextSize(debugTextTag, 18)
@@ -159,14 +240,24 @@ end
 -- ============================================================
 
 local function updateDebugKeyboard()
-    if not debugMode then return end
+    if not debugMode then
+        return
+    end
 
     if keyboardJustPressed('Q') then
-        debugSelectedDirection = (debugSelectedDirection + 3) % 4
+        debugSelectedDirection = debugSelectedDirection - 1
+
+        if debugSelectedDirection < 0 then
+            debugSelectedDirection = 3
+        end
     end
 
     if keyboardJustPressed('E') then
-        debugSelectedDirection = (debugSelectedDirection + 1) % 4
+        debugSelectedDirection = debugSelectedDirection + 1
+
+        if debugSelectedDirection > 3 then
+            debugSelectedDirection = 0
+        end
     end
 
     local amount = getDebugMoveAmount()
@@ -193,32 +284,39 @@ end
 
 -- ============================================================
 -- Update Showcase Alpha
--- Only write alpha when it changes
 -- ============================================================
 
-local function updateShowcaseAlpha(direction, showcase, showcaseAlpha)
+local function updateShowcaseAlpha(direction)
     local tag = covers[direction]
-    if not tag then return end
 
-    local alpha = 1
+    if not tag then
+        return
+    end
+
+    local showcase = getModSetting('showCaseMode')
 
     if showcase then
-        alpha = showcaseAlpha
-    else
-        local strum = 'playerStrums.members[' .. direction .. ']'
-        local value = getProperty(strum .. '.alpha')
+        local alpha = getModSetting('showCaseStrumAlpha')
 
-        if value ~= nil then
-            alpha = tonumber(value) or 1
+        if alpha == nil then
+            alpha = 0
         end
-    end
 
-    alpha = math.max(0, math.min(1, alpha))
+        alpha = tonumber(alpha) or 0
+        alpha = math.max(0, math.min(1, alpha))
 
-    if lastAlpha[direction] ~= alpha then
         setProperty(tag .. '.alpha', alpha)
-        lastAlpha[direction] = alpha
+        return
     end
+
+    local strum = 'playerStrums.members[' .. direction .. ']'
+    local alpha = 1
+
+    if getProperty(strum .. '.alpha') ~= nil then
+        alpha = getProperty(strum .. '.alpha')
+    end
+
+    setProperty(tag .. '.alpha', alpha)
 end
 
 -- ============================================================
@@ -226,13 +324,8 @@ end
 -- ============================================================
 
 local function updateAllShowcaseAlpha()
-    local showcase = getModSetting('showCaseMode') == true
-    local showcaseAlpha = tonumber(getModSetting('showCaseStrumAlpha')) or 0
-
-    showcaseAlpha = math.max(0, math.min(1, showcaseAlpha))
-
     for direction = 0, 3 do
-        updateShowcaseAlpha(direction, showcase, showcaseAlpha)
+        updateShowcaseAlpha(direction)
     end
 end
 
@@ -242,30 +335,40 @@ end
 
 local function makeCover(direction)
     local data = coverData[direction]
-    if not data then return end
+
+    if not data then
+        return
+    end
 
     local tag = 'holdCover' .. direction
 
-    makeAnimatedLuaSprite(tag, data.image, 0, 0)
+    -- Disable Note RGB: use original four separate atlases.
+    -- Otherwise: use the shared shader atlas.
+    local image = disableNoteRGB and data.oldImage or data.image
 
-    addAnimationByPrefix(tag, 'start', data.start, COVER_FPS, false)
-    addAnimationByPrefix(tag, 'hold', data.hold, COVER_FPS, true)
-    addAnimationByPrefix(tag, 'end', data.finish, COVER_FPS, false)
+    makeAnimatedLuaSprite(tag, image, 0, 0)
+
+    addAnimationByPrefix(tag, 'start', data.start, 24, false)
+    addAnimationByPrefix(tag, 'hold', data.hold, 24, true)
+    addAnimationByPrefix(tag, 'end', data.finish, 24, false)
 
     setObjectCamera(tag, 'hud')
+    setObjectOrder(tag, 10001)
 
     setProperty(tag .. '.visible', false)
     setProperty(tag .. '.alpha', 1)
 
+    -- Add sprite before applying shader.
     addLuaSprite(tag, true)
-
-    -- Set order after adding the sprite
-    setObjectOrder(tag, 10001)
 
     covers[direction] = tag
     active[direction] = false
     endTimers[direction] = nil
-    lastAlpha[direction] = 1
+
+    -- Legacy assets do not need a shader.
+    if not disableNoteRGB then
+        applyArrowRGBShader(tag, direction)
+    end
 end
 
 -- ============================================================
@@ -273,7 +376,19 @@ end
 -- ============================================================
 
 function onCreatePost()
-    if not enableHoldCover then return end
+    if not enableHoldCover then
+        return
+    end
+
+    -- Read the current chart's Disable Note RGB setting.
+    local chartSetting = getPropertyFromClass('states.PlayState', 'SONG.disableNoteRGB')
+    disableNoteRGB = chartSetting == true or getModSetting('disableCoverRGB') == true 
+
+    runHaxeCode([[
+        trace("Hold Cover (Player): " + (]] ..
+        (disableNoteRGB and 'true' or 'false') ..
+        [[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
+    ]])
 
     for direction = 0, 3 do
         makeCover(direction)
@@ -301,24 +416,22 @@ end
 
 local function updateCoverPosition(direction)
     local tag = covers[direction]
-    if not tag then return end
+
+    if not tag then
+        return
+    end
 
     local strum = 'playerStrums.members[' .. direction .. ']'
     local offset = baseOffset[direction]
 
-    local x = getProperty(strum .. '.x')
-    local y = getProperty(strum .. '.y')
-
-    if x == nil or y == nil then return end
-
     setProperty(
         tag .. '.x',
-        x + offset[1] + holdCoverOffsetX
+        getProperty(strum .. '.x') + offset[1] + holdCoverOffsetX
     )
 
     setProperty(
         tag .. '.y',
-        y + offset[2] + holdCoverOffsetY
+        getProperty(strum .. '.y') + offset[2] + holdCoverOffsetY
     )
 end
 
@@ -327,14 +440,15 @@ end
 -- ============================================================
 
 local function updateAllDebugCovers()
-    if not debugMode then return end
+    if not debugMode then
+        return
+    end
 
     for direction = 0, 3 do
         local tag = covers[direction]
 
         if tag then
             updateCoverPosition(direction)
-
             setProperty(tag .. '.visible', true)
 
             local animName = getProperty(tag .. '.animation.curAnim.name')
@@ -351,10 +465,15 @@ end
 -- ============================================================
 
 local function startCover(direction, sustainLength)
-    if not sustainLength or sustainLength <= limit then return end
+    if not sustainLength or sustainLength <= 150 then
+        return
+    end
 
     local tag = covers[direction]
-    if not tag then return end
+
+    if not tag then
+        return
+    end
 
     local oldTimer = endTimers[direction]
 
@@ -367,7 +486,7 @@ local function startCover(direction, sustainLength)
     endTimers[direction] = timerName
 
     updateCoverPosition(direction)
-    updateAllShowcaseAlpha()
+    updateShowcaseAlpha(direction)
 
     setProperty(tag .. '.visible', true)
     playAnim(tag, 'start', true)
@@ -380,10 +499,12 @@ local function startCover(direction, sustainLength)
         rate = 1
     end
 
-    local duration =
-        (sustainLength / 1000 / rate) - (1 / COVER_FPS)
+    local startTime = 1 / 24
+    local duration = (sustainLength / 1000 / rate) - startTime
 
-    if duration < 0 then duration = 0 end
+    if duration < 0 then
+        duration = 0
+    end
 
     runTimer(timerName, duration)
 end
@@ -394,7 +515,10 @@ end
 
 local function stopCover(direction)
     local tag = covers[direction]
-    if not tag then return end
+
+    if not tag then
+        return
+    end
 
     local oldTimer = endTimers[direction]
 
@@ -414,14 +538,20 @@ end
 
 local function endCover(direction)
     local tag = covers[direction]
-    if not tag then return end
-    if not active[direction] then return end
+
+    if not tag then
+        return
+    end
+
+    if not active[direction] then
+        return
+    end
 
     active[direction] = false
     endTimers[direction] = nil
 
     updateCoverPosition(direction)
-    updateAllShowcaseAlpha()
+    updateShowcaseAlpha(direction)
 
     playAnim(tag, 'end', true)
 end
@@ -431,14 +561,28 @@ end
 -- ============================================================
 
 function goodNoteHit(id, direction, noteType, isSustainNote)
-    if not enableHoldCover or debugMode then return end
-    if isSustainNote then return end
+    if not enableHoldCover then
+        return
+    end
 
-    local sustainLength = tonumber(
-        getPropertyFromGroup('notes', id, 'sustainLength')
-    ) or 0
+    if debugMode then
+        return
+    end
 
-    if sustainLength <= 0 then return end
+    if isSustainNote then
+        return
+    end
+
+    local sustainLength = 0
+    local value = getPropertyFromGroup('notes', id, 'sustainLength')
+
+    if value ~= nil then
+        sustainLength = tonumber(value) or 0
+    end
+
+    if sustainLength <= 0 then
+        return
+    end
 
     startCover(direction, sustainLength)
 end
@@ -448,15 +592,18 @@ end
 -- ============================================================
 
 function onUpdate(elapsed)
-    if not enableHoldCover then return end
-
-    updateAllShowcaseAlpha()
+    if not enableHoldCover then
+        return
+    end
 
     if debugMode then
         updateDebugKeyboard()
         updateAllDebugCovers()
+        updateAllShowcaseAlpha()
         return
     end
+
+    updateAllShowcaseAlpha()
 
     local botplay = getProperty('cpuControlled')
 
@@ -469,11 +616,8 @@ function onUpdate(elapsed)
             if not botplay and not isDirectionPressed(direction) then
                 stopCover(direction)
             else
-                local animName =
-                    getProperty(tag .. '.animation.curAnim.name')
-
-                local finished =
-                    getProperty(tag .. '.animation.curAnim.finished')
+                local animName = getProperty(tag .. '.animation.curAnim.name')
+                local finished = getProperty(tag .. '.animation.curAnim.finished')
 
                 if animName == 'start' and finished then
                     playAnim(tag, 'hold', true)
@@ -488,7 +632,13 @@ end
 -- ============================================================
 
 function onTimerCompleted(tag)
-    if not enableHoldCover or debugMode then return end
+    if not enableHoldCover then
+        return
+    end
+
+    if debugMode then
+        return
+    end
 
     for direction = 0, 3 do
         if tag == endTimers[direction] then
@@ -503,7 +653,13 @@ end
 -- ============================================================
 
 function noteMiss(id, direction, noteType, isSustainNote)
-    if not enableHoldCover or debugMode then return end
+    if not enableHoldCover then
+        return
+    end
+
+    if debugMode then
+        return
+    end
 
     if active[direction] then
         local oldTimer = endTimers[direction]
@@ -522,17 +678,20 @@ end
 -- ============================================================
 
 function onUpdatePost()
-    if not enableHoldCover or debugMode then return end
+    if not enableHoldCover then
+        return
+    end
+
+    if debugMode then
+        return
+    end
 
     for direction = 0, 3 do
         local tag = covers[direction]
 
         if tag and not active[direction] then
-            local animName =
-                getProperty(tag .. '.animation.curAnim.name')
-
-            local finished =
-                getProperty(tag .. '.animation.curAnim.finished')
+            local animName = getProperty(tag .. '.animation.curAnim.name')
+            local finished = getProperty(tag .. '.animation.curAnim.finished')
 
             if animName == 'end' and finished then
                 setProperty(tag .. '.visible', false)
@@ -546,7 +705,9 @@ end
 -- ============================================================
 
 function onDestroy()
-    if not enableHoldCover then return end
+    if not enableHoldCover then
+        return
+    end
 
     for direction = 0, 3 do
         local timerName = endTimers[direction]

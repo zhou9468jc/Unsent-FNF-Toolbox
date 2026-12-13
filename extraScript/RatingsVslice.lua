@@ -4,10 +4,11 @@
 -- V-Slice Style Rating & Combo
 -- ============================================================
 
--- ============================================================
--- Settings
--- ============================================================
 local TAG_PREFIX = 'UnsentToolbox_Rating_'
+
+-- ============================================================
+-- Configuration
+-- ============================================================
 
 local fileDir = ''
 local fileSCL = 1.05
@@ -23,6 +24,23 @@ RatingLimit = 2
 permiteRating = false
 comboShowThreshold = 10
 
+local RATING_GRAVITY = 550
+
+local RATING_FADE_TIME = 0.25
+local RATING_FADE_DELAY = 0.3
+
+local COMBO_FADE_TIME = 0.25
+local COMBO_FADE_DELAY = 0.6
+
+local COMBO_SPACING = 38
+
+local PIXEL_PHYSICS_FPS = 24
+local PIXEL_PHYSICS_STEP = 1 / PIXEL_PHYSICS_FPS
+
+-- ============================================================
+-- State
+-- ============================================================
+
 local ratingUID = 0
 local isPixelStage = false
 
@@ -31,29 +49,8 @@ local pendingTweens = {}
 local pixelPhysics = {}
 local activeComboSprites = {}
 
--- 000 状态锁：直到正常 Combo 出现才解除
 local zeroComboActive = false
 local lastCombo = 0
-
--- ============================================================
--- Physics & Fade Settings
--- ============================================================
-
-local RATING_GRAVITY = 550
-
--- 固定隐藏时间（单位：秒）
-local RATING_FADE_TIME = 0.25
-local RATING_FADE_DELAY = 0.3
-
-local COMBO_FADE_TIME = 0.25
-local COMBO_FADE_DELAY = 0.6
-
--- 连击数字间距，同时决定四位数及以上的整体偏移
-local COMBO_SPACING = 38
-
--- Pixel movement
-local PIXEL_PHYSICS_FPS = 24
-local PIXEL_PHYSICS_STEP = 1 / PIXEL_PHYSICS_FPS
 
 -- ============================================================
 -- Error Function
@@ -65,9 +62,9 @@ local function erf(x)
 
     local t = 1 / (1 + 0.3275911 * x)
 
-    local y = 1 - (((((1.061405429 * t - 1.453152027) * t)
+    local y = 1 - (((((1.061405429 * t - 1.453152027 * t)
         + 1.421413741) * t - 0.284496736) * t
-        + 0.254829592) * t * math.exp(-x * x)
+        + 0.254829592) * t * math.exp(-x * x))
 
     return sign * y
 end
@@ -77,12 +74,10 @@ end
 -- ============================================================
 
 local function preloadRatingImages()
-	-- Current Mod > Global Mods > Engine Assets
     precacheImage(fileDir .. 'shit' .. tipe)
     precacheImage(fileDir .. 'bad' .. tipe)
     precacheImage(fileDir .. 'good' .. tipe)
     precacheImage(fileDir .. 'sick' .. tipe)
-    precacheImage(fileDir .. 'marvelous' .. tipe)
 
     for i = 0, 9 do
         precacheImage(numDir .. 'num' .. tipe2 .. i)
@@ -98,47 +93,26 @@ local function getAntialiasing()
         return false
     end
 
-    return getPropertyFromClass(
-        'ClientPrefs',
-        'globalAntialiasing'
-    )
+    return getPropertyFromClass('ClientPrefs', 'globalAntialiasing')
 end
 
 local function getDownscroll()
-    return getPropertyFromClass(
-        'ClientPrefs',
-        'data.downScroll'
-    ) == true
+    return getPropertyFromClass('ClientPrefs', 'data.downScroll') == true
 end
 
 local function getMiddleScroll()
-    return getPropertyFromClass(
-        'ClientPrefs',
-        'data.middleScroll'
-    ) == true
+    return getPropertyFromClass('ClientPrefs', 'data.middleScroll') == true
 end
 
 local function getPlayerStrumsCentered()
-    local screenWidth = getPropertyFromClass(
-        'flixel.FlxG',
-        'width'
-    )
+    local screenWidth = getPropertyFromClass('flixel.FlxG', 'width')
 
     local totalX = 0
     local count = 0
 
     for i = 4, 7 do
-        local x = getPropertyFromGroup(
-            'strumLineNotes',
-            i,
-            'x'
-        )
-
-        local width = getPropertyFromGroup(
-            'strumLineNotes',
-            i,
-            'width'
-        )
+        local x = getPropertyFromGroup('strumLineNotes', i, 'x')
+        local width = getPropertyFromGroup('strumLineNotes', i, 'width')
 
         if x ~= nil and width ~= nil then
             totalX = totalX + x + width / 2
@@ -181,7 +155,6 @@ local function getRatingPosition()
 end
 
 local function getComboPosition(index, digitCount)
-    -- 超过三位数后，每增加一位，整个数字组向右移动一个数字间距
     local offset = math.max(0, digitCount - 3) * COMBO_SPACING
 
     if ratingOnStage then
@@ -233,23 +206,11 @@ local function applyPhysics(tag, vx, vy, ax, ay)
 end
 
 local function applyRatingPhysics(tag)
-    applyPhysics(
-        tag,
-        -math.random(0, 10),
-        -math.random(140, 175),
-        0,
-        RATING_GRAVITY
-    )
+    applyPhysics(tag, -math.random(0, 10), -math.random(140, 175), 0, RATING_GRAVITY)
 end
 
 local function applyComboPhysics(tag)
-    applyPhysics(
-        tag,
-        math.random(-5, 5),
-        -math.random(140, 160),
-        0,
-        math.random(200, 300)
-    )
+    applyPhysics(tag, math.random(-5, 5), -math.random(140, 160), 0, math.random(200, 300))
 end
 
 -- ============================================================
@@ -274,8 +235,7 @@ local function updatePixelPhysics(elapsed)
                 physics.x = physics.x + physics.vx * dt
                 physics.y = physics.y + physics.vy * dt
 
-                physics.accumulator = physics.accumulator
-                    - PIXEL_PHYSICS_STEP
+                physics.accumulator = physics.accumulator - PIXEL_PHYSICS_STEP
             end
 
             setProperty(tag .. '.x', physics.x)
@@ -290,7 +250,6 @@ end
 -- Delayed Fade System
 -- ============================================================
 
--- delay 和 duration 均为固定秒数
 local function scheduleFade(spriteTag, tweenTag, duration, delay)
     local timerTag = TAG_PREFIX .. 'Start_' .. tweenTag
 
@@ -312,13 +271,7 @@ local function startFade(spriteTag, tweenTag, duration)
 
     spriteByTween[tweenTag] = spriteTag
 
-    doTweenAlpha(
-        tweenTag,
-        spriteTag,
-        0,
-        duration,
-        'quartIn'
-    )
+    doTweenAlpha(tweenTag, spriteTag, 0, duration, 'quartIn')
 end
 
 -- ============================================================
@@ -327,6 +280,7 @@ end
 
 local function createRating(rating, uid)
     local ratingImg = 'sick'
+
     if rating == 'good' then
         ratingImg = 'good'
     elseif rating == 'bad' then
@@ -340,104 +294,54 @@ local function createRating(rating, uid)
 
     local x, y = getRatingPosition()
 
-    makeLuaSprite(
-        tag,
-        fileDir .. ratingImg .. tipe,
-        x,
-        y
-    )
+    makeLuaSprite(tag, fileDir .. ratingImg .. tipe, x, y)
 
-    setObjectCamera(
-        tag,
-        ratingOnStage and 'game' or 'hud'
-    )
-
-    setProperty(
-        tag .. '.antialiasing',
-        getAntialiasing()
-    )
+    setObjectCamera(tag, ratingOnStage and 'game' or 'hud')
+    setProperty(tag .. '.antialiasing', getAntialiasing())
 
     scaleObject(tag, 0.6, 0.6)
 
-    setGraphicSize(
-        tag,
-        math.floor(
-            getProperty(tag .. '.width') * fileSCL
-        )
-    )
+    setGraphicSize(tag, math.floor(getProperty(tag .. '.width') * fileSCL))
 
     updateHitbox(tag)
     addLuaSprite(tag, true)
 
     applyRatingPhysics(tag)
 
-    scheduleFade(
-        tag,
-        tweenTag,
-        RATING_FADE_TIME,
-        RATING_FADE_DELAY
-    )
+    scheduleFade(tag, tweenTag, RATING_FADE_TIME, RATING_FADE_DELAY)
 end
 
 -- ============================================================
 -- Create Combo
+-- syncRating: synchronize fade timing with rating
 -- ============================================================
 
-local function createCombo(combo, uid)
-    -- 正常 Combo 出现时解除 000 锁定
+local function createCombo(combo, uid, syncRating)
     if tonumber(combo) and tonumber(combo) > 0 then
         zeroComboActive = false
     end
 
-    local digits = string.format(
-        '%03d',
-        math.max(0, math.floor(combo))
-    )
-
+    local digits = string.format('%03d', math.max(0, math.floor(combo)))
     local digitCount = #digits
 
     RatingLimit = digitCount - 1
 
-    -- 从个位开始生成数字
     for i = 0, digitCount - 1 do
-        local digit = tonumber(
-            digits:sub(digitCount - i, digitCount - i)
-        )
+        local digit = tonumber(digits:sub(digitCount - i, digitCount - i))
 
-        local tag = TAG_PREFIX
-            .. 'Combo_' .. uid .. '_' .. i
+        local tag = TAG_PREFIX .. 'Combo_' .. uid .. '_' .. i
+        local tweenTag = TAG_PREFIX .. 'TweenCombo_' .. uid .. '_' .. i
 
-        local tweenTag = TAG_PREFIX
-            .. 'TweenCombo_' .. uid .. '_' .. i
-
-        -- 根据总位数调整整体位置
         local x, y = getComboPosition(i, digitCount)
 
-        makeLuaSprite(
-            tag,
-            numDir .. 'num' .. tipe2 .. digit,
-            x,
-            y
-        )
+        makeLuaSprite(tag, numDir .. 'num' .. tipe2 .. digit, x, y)
 
-        setObjectCamera(
-            tag,
-            ratingOnStage and 'game' or 'hud'
-        )
-
-        setProperty(
-            tag .. '.antialiasing',
-            getAntialiasing()
-        )
+        setObjectCamera(tag, ratingOnStage and 'game' or 'hud')
+        setProperty(tag .. '.antialiasing', getAntialiasing())
 
         scaleObject(tag, 0.48, 0.48)
 
-        setGraphicSize(
-            tag,
-            math.floor(
-                getProperty(tag .. '.width') * numSCL
-            )
-        )
+        setGraphicSize(tag, math.floor(getProperty(tag .. '.width') * numSCL))
 
         updateHitbox(tag)
         addLuaSprite(tag, true)
@@ -446,13 +350,28 @@ local function createCombo(combo, uid)
 
         applyComboPhysics(tag)
 
-        scheduleFade(
-            tag,
-            tweenTag,
-            COMBO_FADE_TIME,
-            COMBO_FADE_DELAY
-        )
+        if syncRating then
+            scheduleFade(tag, tweenTag, RATING_FADE_TIME, RATING_FADE_DELAY)
+        else
+            scheduleFade(tag, tweenTag, COMBO_FADE_TIME, COMBO_FADE_DELAY)
+        end
     end
+end
+
+-- ============================================================
+-- Show Zero Combo (Miss)
+-- ============================================================
+
+local function showZeroCombo()
+    if zeroComboActive then
+        return
+    end
+
+    zeroComboActive = true
+    lastCombo = 0
+
+    ratingUID = ratingUID + 1
+    createCombo(0, ratingUID)
 end
 
 -- ============================================================
@@ -469,12 +388,7 @@ function noteMiss(id, direction, noteType, isSustainNote)
         return
     end
 
-    -- 创建一次新的 000，不隐藏已经存在的 Combo 数字
-    zeroComboActive = true
-    lastCombo = 0
-
-    ratingUID = ratingUID + 1
-    createCombo(0, ratingUID)
+    showZeroCombo()
 end
 
 -- ============================================================
@@ -485,10 +399,7 @@ function onCreatePost()
     setProperty('showRating', false)
     setProperty('showComboNum', false)
 
-    isPixelStage = getPropertyFromClass(
-        'PlayState',
-        'isPixelStage'
-    ) == true
+    isPixelStage = getPropertyFromClass('PlayState', 'isPixelStage') == true
 
     if isPixelStage then
         fileDir = 'pixelUI/'
@@ -557,29 +468,34 @@ function goodNoteHit(id, direction, noteType, isSustainNote)
     setProperty('showRating', false)
     setProperty('showComboNum', false)
 
+    if isSustainNote then
+        return
+    end
+
+    local rating = getPropertyFromGroup('notes', id, 'rating')
     local combo = getProperty('combo')
 
-    if isSustainNote or combo == nil then
+    if combo == nil then
         return
+    end
+
+    local forceZeroCombo = false
+
+    -- Bad / Shit: reset combo and force 000
+    if rating == 'bad' or rating == 'shit' then
+        setProperty('combo', 0)
+        combo = 0
+        forceZeroCombo = true
+        zeroComboActive = false
+    else
+        zeroComboActive = false
     end
 
     lastCombo = combo
 
-    local strumTime = getPropertyFromGroup(
-        'notes',
-        id,
-        'strumTime'
-    )
-
-    local songPos = getPropertyFromClass(
-        'Conductor',
-        'songPosition'
-    )
-
-    local rOffset = getPropertyFromClass(
-        'ClientPrefs',
-        'ratingOffset'
-    )
+    local strumTime = getPropertyFromGroup('notes', id, 'strumTime')
+    local songPos = getPropertyFromClass('Conductor', 'songPosition')
+    local rOffset = getPropertyFromClass('ClientPrefs', 'ratingOffset')
 
     updateAccuracy(strumTime, songPos, rOffset)
 
@@ -587,14 +503,15 @@ function goodNoteHit(id, direction, noteType, isSustainNote)
 
     local uid = ratingUID
 
-    local rating = getPropertyFromGroup(
-        'notes',
-        id,
-        'rating'
-    )
-
     createRating(rating, uid)
 
+    -- Bad / Shit: always display 000, synchronized with rating
+    if forceZeroCombo then
+        createCombo(0, uid, true)
+        return
+    end
+
+    -- Normal ratings: retain original threshold
     if combo < comboShowThreshold then
         return
     end
@@ -615,11 +532,7 @@ function onTimerCompleted(tag)
 
     pendingTweens[tag] = nil
 
-    startFade(
-        data.sprite,
-        data.tween,
-        data.duration
-    )
+    startFade(data.sprite, data.tween, data.duration)
 end
 
 -- ============================================================
@@ -656,10 +569,7 @@ function showMsDiffOnScreen(diff)
 
     Ratingers(diff)
 
-    lastMsShowUp = getPropertyFromClass(
-        'Conductor',
-        'songPosition'
-    )
+    lastMsShowUp = getPropertyFromClass('Conductor', 'songPosition')
 end
 
 function Ratingers(diff)
@@ -687,8 +597,7 @@ function handleNoteDiff(diff)
     elseif maxms <= zero then
         return max_points * erf((zero - maxms) / dev)
     elseif maxms <= max_boo_weight then
-        return (maxms - zero) * miss_weight
-            / (max_boo_weight - zero)
+        return (maxms - zero) * miss_weight / (max_boo_weight - zero)
     else
         return miss_weight
     end

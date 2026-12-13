@@ -150,7 +150,7 @@ end
 local HDP_enable = getModSetting("hideDebugPrints")
 if HDP_enable == nil then HDP_enable = false end
 function HDP_UpdatePost()
-	if HDP_enable == true then
+	if HDP_enable == true and getModSetting("hideDevPrint") ~= true then
 		debugPrint("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
 	end
 end

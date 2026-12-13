@@ -92,7 +92,9 @@ if language == nil then
 	local text =
 		"[Unsent's ToolBox] Error : "
 		..((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
-	debugPrint(text,"red")
+	if getModSetting("hideDevError") ~= true then
+		debugPrint(text,"red")
+	end
 	local message = tostring(text)
 		:gsub("\\", "\\\\")
 		:gsub("\r", "\\r")
@@ -160,11 +162,13 @@ local function getSetting(key, default)
 		end
 	end
 
-	debugPrint(
-		"[Unsent's ToolBox] " ..
-		getLang(false, "ModSetting_ReadError", key, default),
-		"red"
-	)
+	if getModSetting("hideDevError") ~= true then
+		debugPrint(
+			"[Unsent's ToolBox] " ..
+			getLang(false, "ModSetting_ReadError", key, default),
+			"red"
+		)
+	end
 	return default
 end
 local function onCreateTestCodes()
@@ -332,7 +336,7 @@ local function devWarn(text)
 
 	else
 
-		if debugPrint and ((not hideDevWarn) or disableCheckVer) then
+		if debugPrint and ((not hideDevError) or disableCheckVer) then
 			debugPrint(
 				message,
 				"YELLOW"
@@ -817,7 +821,6 @@ function onCreate()
 	onCreateTestCodes()
 	setObjectCamera('botplayTxt', 'hud')
 	setObjectOrder('botplayTxt',11000)
-	devPrint(getLang(false,"Language_Current").." : "..getLang(false,"Language_Name"))
 	advancedDebugMode =
 		getSetting(
 			"advancedDebugMode",
@@ -857,6 +860,8 @@ function onCreate()
 		hideDevError = false
 
 	end
+
+	devPrint(getLang(false,"Language_Current").." : "..getLang(false,"Language_Name"))
 
 
 	disableCheckVer =
@@ -1535,10 +1540,6 @@ function onUpdate(elapsed)
 
         else
 
-            for ii = 1,100 do
-                debugPrint(" ")
-            end
-			
 			haxeTrace("[Unsent Toolbox] "..getLang(false,"Toolbox_Print_OFF"))
 
         end

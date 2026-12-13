@@ -1,4 +1,6 @@
 local AuxiliaryFileNotFound = false
+local hideDevPrint = getModSetting("hideDevPrint") == true
+local hideDevError = getModSetting("hideDevError") == true
 local auxiliaryScriptFolders = {
     'toolbox','vsliceHUD','others','playstate',
 }
@@ -31,7 +33,9 @@ if language == nil then
 	local text =
 		"[Unsent's ToolBox] Error : "
 		..((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
-	debugPrint(text,"red")
+	if not hideDevError then
+		debugPrint(text,"red")
+	end
 	local message = tostring(text)
 		:gsub("\\", "\\\\")
 		:gsub("\r", "\\r")
@@ -80,7 +84,9 @@ if hasGit and not (getTextFromFile(".NoBuild_UTB_Developer_dont_warnning_me_sour
 			"]]..getLang(false,"Use_Git_Code_Title")..[["
 		);
 	]])
-	debugPrint("[Unsent's Toolbox] "..getLang(false,"Use_Git_Code"):gsub('[\r\n]', ' '),"yellow")
+	if not hideDevPrint then
+		debugPrint("[Unsent's Toolbox] "..getLang(false,"Use_Git_Code"):gsub('[\r\n]', ' '),"yellow")
+	end
 end
 
 local function loadScripts()

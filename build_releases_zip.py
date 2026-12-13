@@ -30,6 +30,7 @@ EXCLUDE_DIRS = {
     "神秘远古版本😈",
     "有用的小脚本",
     "__wiki",
+    ".vscode",
 }
 
 # Exclude specific files.
@@ -42,6 +43,7 @@ EXCLUDE_FILES = {
     "README.md",
     "update_version.py",
     ".gitignore",
+    ".luarc.json",
 }
 
 # Exclude files by filename pattern.

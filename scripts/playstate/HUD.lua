@@ -37,7 +37,9 @@ if language == nil then
 	local text =
 		"[Unsent's ToolBox] Error : "
 		..((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
-	debugPrint(text,"red")
+	if getModSetting("hideDevError") ~= true then
+		debugPrint(text,"red")
+	end
 	local message = tostring(text)
 		:gsub("\\", "\\\\")
 		:gsub("\r", "\\r")

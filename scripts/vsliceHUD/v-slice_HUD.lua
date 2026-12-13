@@ -211,7 +211,9 @@ function hideNFEUI()
         oldPrefs.saved = true
         hidden = true
     else
-        debugPrint('[Unsent VSlice HUD] Failed to hide NFE UI')
+        if getModSetting("hideDevError") ~= true then
+            debugPrint('[Unsent VSlice HUD] Failed to hide NFE UI')
+        end
     end
 end
 
@@ -266,7 +268,9 @@ function restoreNFEUI()
         oldPrefs.saved = false
         hidden = false
     else
-        debugPrint('[Unsent VSlice HUD] Failed to restore NFE UI')
+        if getModSetting("hideDevError") ~= true then
+            debugPrint('[Unsent VSlice HUD] Failed to restore NFE UI')
+        end
     end
 end
 
@@ -485,7 +489,8 @@ function onCreate()
     if originalHealthBar then
         setupVSliceHealthBar()
         addHScript("extraScript/iconScale.hx")
-		addLuaScript("extraScript/vslice-hold.lua")
+		addHScript("extraScript/vslice_note.hx")
+        addLuaScript("extraScript/vslice-hold.lua")
     end
 
     if enable then

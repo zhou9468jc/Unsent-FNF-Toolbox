@@ -51,20 +51,66 @@ function setGameValue(key:String, value:Dynamic):Void {
     Reflect.setField(FlxG.save.data, key, value);
 }
 
-function setNoCheckVer(value:Bool):Void {
+function getUTBModFolder():String {
+    try {
+        var folder:String = Mods.currentModDirectory;
+
+        if (folder != null && folder.length > 0)
+            return folder;
+    } catch (e:Dynamic) {
+        trace("[UTB] Current mod directory lookup failed: " + e);
+    }
+
+    try {
+        var cls = Type.resolveClass("scripts.hscript.HScript");
+        var instances = cls == null ? null : Reflect.field(cls, "instances");
+
+        if (instances != null) {
+            for (key in instances.keys()) {
+                var instance = instances.get(key);
+                var path = Reflect.field(instance, "filePath");
+                var folder = Reflect.field(instance, "modFolder");
+
+                if (path == null || folder == null) continue;
+
+                path = StringTools.replace(Std.string(path), "\\", "/");
+
+                if (path.indexOf("/stageScripts/") >= 0)
+                    return Std.string(folder);
+            }
+        }
+    } catch (e:Dynamic) {
+        trace("[UTB] HScript mod directory lookup failed: " + e);
+    }
+
+    return null;
+}
+
+function getUTBModSettings():Dynamic {
     var allSettings = Reflect.field(FlxG.save.data, "modSettings");
 
     if (allSettings == null) {
         trace("[UTB] Mod settings not found!");
-        return;
+        return null;
     }
 
-    var settings = allSettings.get("Unsent's toolbox NF Ver");
-
-    if (settings == null) {
-        trace("[UTB] UTB settings not found!");
-        return;
+    var folder = getUTBModFolder();
+    if (folder == null || folder.length == 0) {
+        trace("[UTB] Cannot detect mod folder for settings.");
+        return null;
     }
+
+    var settings = allSettings.get(folder);
+
+    if (settings == null)
+        trace("[UTB] Mod settings not found for: " + folder);
+
+    return settings;
+}
+
+function setNoCheckVer(value:Bool):Void {
+    var settings = getUTBModSettings();
+    if (settings == null) return;
 
     settings.set("noCheckVer", value);
     FlxG.save.flush();
@@ -308,18 +354,12 @@ function setLanguage(language:String):Void {
 
     currentLanguage = language;
 
-    var allSettings = Reflect.field(FlxG.save.data, "modSettings");
+    var settings = getUTBModSettings();
 
-    if (allSettings != null) {
-        var settings = allSettings.get("Unsent's toolbox NF Ver");
-
-        if (settings != null) {
-            settings.set("language", language);
-            FlxG.save.flush();
-            trace("[UTB] Language changed: " + language);
-        } else {
-            trace("[UTB] Mod settings not found!");
-        }
+    if (settings != null) {
+        settings.set("language", language);
+        FlxG.save.flush();
+        trace("[UTB] Language changed: " + language);
     }
 
     updateTexts();

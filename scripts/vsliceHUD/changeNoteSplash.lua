@@ -1,88 +1,188 @@
 -- ============================================================
 -- Unsent's Note Splash
 -- Random V-Slice Note Splash Animations
+-- Shared RGB Shader Support
 -- ============================================================
+
 -- ============================================================
 -- Stage Mode Guard
--- 仅允许 Pixel 舞台运行
 -- ============================================================
 
-if not (getPropertyFromClass('PlayState', 'isPixelStage') == false and getModSetting("originalHealthBar") == true) then
-	close()
-end
-function isPixelStage()
-	return true
+if not (
+    getPropertyFromClass('PlayState', 'isPixelStage') == false
+    and getModSetting('originalHealthBar') == true
+) then
+    close()
 end
 
+function isPixelStage()
+    return true
+end
+
+-- ============================================================
+-- Settings
+-- ============================================================
+
 local texture = 'noteSplashes/noteSplashes-vslice'
+local shaderTexture = 'noteSplashes/noteSplashes-vslice-shader'
+
 local splashAlpha = 0
 local enableSystem = true
+local disableNoteRGB = false
+local arrowShaderInitialized = false
 
 local splashes = {}
 
--- V-Slice 水花动画前缀，%s 会替换为随机编号 1 或 2
+-- V-Slice 水花动画前缀
 local splashAnims = {
-	'note impact %s purple',
-	'note impact %s blue',
-	'note impact %s green',
-	'note impact %s red'
+    'note impact %s purple',
+    'note impact %s blue',
+    'note impact %s green',
+    'note impact %s red'
 }
-local function disableNoteSplash(group, id)
-	if not group or id == nil then return end
 
-	pcall(function()
-		setPropertyFromGroup(group, id, 'noteSplashData.disabled', true)
-	end)
+-- ============================================================
+-- RGB Detection
+-- ============================================================
+
+local function readDisableNoteRGB()
+    local value = getPropertyFromClass('states.PlayState', 'SONG.disableNoteRGB')
+
+    return value == true
+        or value == 1
+        or value == 'true'
+		or getModSetting('disableSplashRGB') == true
+end
+
+local function colorToRGB(color)
+    color = tonumber(color)
+
+    if color == nil then
+        return {1, 1, 1}
+    end
+
+    color = color % 4294967296
+
+    return {
+        math.floor(color / 65536) % 256 / 255,
+        math.floor(color / 256) % 256 / 255,
+        color % 256 / 255
+    }
+end
+
+local function applyArrowRGBShader(name, direction)
+    if disableNoteRGB then
+        return false
+    end
+
+    local success, err = pcall(function()
+        if not arrowShaderInitialized then
+            initLuaShader('arrowRGB')
+            arrowShaderInitialized = true
+        end
+
+        local path =
+            'playerStrums.members[' ..
+            direction ..
+            '].rgbShader.r'
+
+        local arrowColor = getProperty(path)
+
+        if arrowColor == nil then
+            error('Cannot read arrow RGB: ' .. path)
+        end
+
+        setSpriteShader(name, 'arrowRGB')
+
+        setShaderFloatArray(
+            name,
+            'arrowColor',
+            colorToRGB(arrowColor)
+        )
+    end)
+
+    if not success then
+        debugPrint('Note Splash Shader Error: ' .. tostring(err))
+        return false
+    end
+
+    return true
+end
+
+-- ============================================================
+-- Disable Original Note Splashes
+-- ============================================================
+
+local function disableNoteSplash(group, id)
+    if not group or id == nil then
+        return
+    end
+
+    pcall(function()
+        setPropertyFromGroup(
+            group,
+            id,
+            'noteSplashData.disabled',
+            true
+        )
+    end)
 end
 
 local function disableAllNoteSplashes()
-	local groups = {'unspawnNotes', 'notes'}
+    local groups = {'unspawnNotes', 'notes'}
 
-	for _, group in ipairs(groups) do
-		local length = getProperty(group .. '.length') or 0
+    for _, group in ipairs(groups) do
+        local length = getProperty(group .. '.length') or 0
 
-		for i = 0, length - 1 do
-			disableNoteSplash(group, i)
-		end
-	end
+        for i = 0, length - 1 do
+            disableNoteSplash(group, i)
+        end
+    end
 end
--- ============================================================
--- Utility
--- ============================================================
+
 function onSpawnNote(id, data, noteType, isSustainNote, isHurtNote)
-	if not isPixelStage() then return end
-	disableNoteSplash('notes', id)
+    if not isPixelStage() then
+        return
+    end
+
+    disableNoteSplash('notes', id)
 end
+
+-- ============================================================
+-- Animation Selection
+-- ============================================================
 
 local function getRandomAnim(direction)
-	local index = direction + 1
-	if index < 1 or index > #splashAnims then
-		return nil
-	end
-	return string.format(splashAnims[index], math.random(1, 2))
+    local index = direction + 1
+
+    if index < 1 or index > #splashAnims then
+        return nil
+    end
+
+    return string.format(
+        splashAnims[index],
+        math.random(1, 2)
+    )
 end
 
-local function getSplashAnim(direction, noteType)
-	if noteType == 'FUCK HAXE9' or noteType == 'FUCK HAXE10' then
-		return 'vanilla splash 1 red'
-	elseif noteType == 'FUCK HAXE8' then
-		return 'vanilla splash 1 purple'
-	elseif noteType == 'FUCK HAXE7' then
-		return 'ParryFX'
-	end
-	return getRandomAnim(direction)
+local function getSplashAnim(direction)
+    return getRandomAnim(direction)
 end
 
-local function playSplash(name, direction, noteType)
-	local anim = getSplashAnim(direction, noteType)
-	if not anim then return false end
+-- ============================================================
+-- Splash Position
+-- ============================================================
 
-	setProperty(name .. '.x', getPropertyFromGroup('playerStrums', direction, 'x'))
-	setProperty(name .. '.y', getPropertyFromGroup('playerStrums', direction, 'y'))
-	playAnim(name, anim == 'ParryFX' and 'anim' or anim, true)
-	setProperty(name .. '.visible', true)
+local function updateSplashPosition(name, direction)
+    setProperty(
+        name .. '.x',
+        getPropertyFromGroup('playerStrums', direction, 'x')
+    )
 
-	return true
+    setProperty(
+        name .. '.y',
+        getPropertyFromGroup('playerStrums', direction, 'y')
+    )
 end
 
 -- ============================================================
@@ -90,48 +190,86 @@ end
 -- ============================================================
 
 function onCreate()
-	if not isPixelStage() then return end
-    for i = 0, getProperty('unspawnNotes.length') - 1 do
-        setPropertyFromGroup('unspawnNotes', i, 'noteSplashData.disabled', true)
+    if not isPixelStage() then
+        return
     end
-	if version >= '0.7' then
-		if enableSystem then
-			splashAlpha = getPropertyFromClass('backend.ClientPrefs', 'data.splashAlpha')
-			--setPropertyFromClass('backend.ClientPrefs', 'data.splashAlpha', 0)
-		end
-	else
-		splashAlpha = 0.6
-		enableSystem = getPropertyFromClass('ClientPrefs', 'noteSplashes') == true
-		--setPropertyFromClass('ClientPrefs', 'noteSplashes', false)
-	end
+
+    disableNoteRGB = readDisableNoteRGB()
+
+    for i = 0, getProperty('unspawnNotes.length') - 1 do
+        disableNoteSplash('unspawnNotes', i)
+    end
+
+    if version >= '0.7' then
+        if enableSystem then
+            splashAlpha = getPropertyFromClass(
+                'backend.ClientPrefs',
+                'data.splashAlpha'
+            )
+        end
+    else
+        splashAlpha = 0.6
+
+        enableSystem =
+            getPropertyFromClass(
+                'ClientPrefs',
+                'noteSplashes'
+            ) == true
+    end
+
+	runHaxeCode([[
+		trace("Note Splash: " + (]] ..
+		(disableNoteRGB and 'true' or 'false') ..
+		[[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
+	]])
 end
 
 function onDestroy()
-	if not isPixelStage() then return end
-	if version >= '0.7' then
-		if enableSystem then
-			setPropertyFromClass('backend.ClientPrefs', 'data.splashAlpha', splashAlpha)
-		end
-	else
-		setPropertyFromClass('ClientPrefs', 'noteSplashes', splashAlpha > 0)
-	end
+    if not isPixelStage() then
+        return
+    end
+
+    if version >= '0.7' then
+        if enableSystem then
+            setPropertyFromClass(
+                'backend.ClientPrefs',
+                'data.splashAlpha',
+                splashAlpha
+            )
+        end
+    else
+        setPropertyFromClass(
+            'ClientPrefs',
+            'noteSplashes',
+            splashAlpha > 0
+        )
+    end
 end
 
+-- ============================================================
+-- Create Post
+-- ============================================================
+
 function onCreatePost()
-	if not isPixelStage() then return end
-	precacheImage(texture)
+    if not isPixelStage() then
+        return
+    end
 
-	if splashAlpha > 0 and enableSystem then
-		precacheImage('noteSplashes/noteParry')
+    precacheImage(
+        disableNoteRGB and texture or shaderTexture
+    )
 
-		makeAnimatedLuaSprite('noteSplashp', texture, 100, 100)
-		addLuaSprite('noteSplashp', false)
-		setProperty('noteSplashp.alpha', 0.001)
+    if splashAlpha > 0 and enableSystem then
+        makeAnimatedLuaSprite(
+            'noteSplashp',
+            disableNoteRGB and texture or shaderTexture,
+            100,
+            100
+        )
 
-		if songName == 'build-our-freaky-machine' then
-			precacheImage('IC_NoteSplash - grey')
-		end
-	end
+        addLuaSprite('noteSplashp', false)
+        setProperty('noteSplashp.alpha', 0.001)
+    end
 end
 
 -- ============================================================
@@ -139,13 +277,19 @@ end
 -- ============================================================
 
 function goodNoteHit(id, data, noteType, isSustainNote)
-	if not isPixelStage() then return end
-	if splashAlpha <= 0 or not enableSystem then return end
+    if not isPixelStage() then
+        return
+    end
 
-	local rating = getPropertyFromGroup('notes', id, 'rating')
-	if rating == 'sick' or rating == 'marvelous' then
-		spawnSplash(data, noteType)
-	end
+    if splashAlpha <= 0 or not enableSystem then
+        return
+    end
+
+    local rating = getPropertyFromGroup('notes', id, 'rating')
+
+    if rating == 'sick' or rating == 'marvelous' then
+        spawnSplash(data, noteType)
+    end
 end
 
 -- ============================================================
@@ -153,29 +297,36 @@ end
 -- ============================================================
 
 function hasSplash(direction, noteType)
-	for i = 1, #splashes do
-		local splash = splashes[i]
-		local name = splash[3]
+    for i = 1, #splashes do
+        local splash = splashes[i]
+        local name = splash[3]
 
-		if splash[1] == noteType
-			and splash[2] == direction
-			and luaSpriteExists(name)
-			and getProperty(name .. '.animation.curAnim.finished') == true then
+        if splash[1] == noteType
+            and splash[2] == direction
+            and luaSpriteExists(name)
+            and getProperty(name .. '.animation.curAnim.finished') == true then
 
-			-- 每次复用都重新选择随机动画
-			local anim = getSplashAnim(direction, noteType)
-			if not anim then return false end
+            local anim = getSplashAnim(direction)
 
-			playAnim(name, anim, true)
-			setProperty(name .. '.visible', true)
-			setProperty(name .. '.x', getPropertyFromGroup('playerStrums', direction, 'x'))
-			setProperty(name .. '.y', getPropertyFromGroup('playerStrums', direction, 'y'))
+            if not anim then
+                return false
+            end
 
-			return true
-		end
-	end
+            playAnim(name, anim, true)
+            setProperty(name .. '.visible', true)
 
-	return false
+            updateSplashPosition(name, direction)
+
+            -- 重新读取当前箭头颜色
+            if splash[4] then
+                applyArrowRGBShader(name, direction)
+            end
+
+            return true
+        end
+    end
+
+    return false
 end
 
 -- ============================================================
@@ -183,87 +334,86 @@ end
 -- ============================================================
 
 function spawnSplash(direction, noteType)
-	if hasSplash(direction, noteType) then return end
+    if hasSplash(direction, noteType) then
+        return
+    end
 
-	local name = 'unsentSvsliceNoteSplash' .. #splashes
-	local file = texture
-	local scaleX = 1
-	local scaleY = 1
-	local speed = 26
-	local offsetX = 85
-	local offsetY = 85
-	local color = nil
+    local name = 'unsentSvsliceNoteSplash' .. #splashes
 
-	if noteType == 'FUCK HAXE5' then
-		color = '000000'
-	elseif noteType == 'FUCK HAXE6' then
-		file = 'noteSplashes/noteParry'
-		offsetX = 210
-		offsetY = 240
-		scaleX = 0.8
-		scaleY = 0.8
-	end
+    local file = disableNoteRGB and texture or shaderTexture
 
-	makeAnimatedLuaSprite(
-		name,
-		file,
-		getPropertyFromGroup('playerStrums', direction, 'x'),
-		getPropertyFromGroup('playerStrums', direction, 'y')
-	)
+    local speed = 26
+    local offsetX = 85
+    local offsetY = 85
 
-	scaleObject(name, scaleX, scaleY)
+    makeAnimatedLuaSprite(
+        name,
+        file,
+        getPropertyFromGroup('playerStrums', direction, 'x'),
+        getPropertyFromGroup('playerStrums', direction, 'y')
+    )
 
-	-- 注册动画：随机编号 1 和 2 都需要存在于对应 XML 中
-	if noteType == 'FUCK HAXE1' or noteType == 'FUCK HAXE2' then
-		addAnimationByPrefix(name, 'anim', 'vanilla splash 1 red', speed, false)
-	elseif noteType == 'FUCK HAXE3' then
-		addAnimationByPrefix(name, 'anim', 'vanilla splash 1 purple', speed, false)
-	elseif noteType == 'FUCK HAXE4' then
-		addAnimationByPrefix(name, 'anim', 'ParryFX', speed, false)
-	else
-		for i = 1, 4 do
-			for n = 1, 2 do
-				local anim = string.format(splashAnims[i], n)
-				addAnimationByPrefix(name, anim, anim, speed, false)
-			end
-		end
-	end
+    scaleObject(name, 1, 1)
 
-	setObjectCamera(name, 'hud')
+    -- 注册四个方向的两套动画
+    for i = 1, 4 do
+        for n = 1, 2 do
+            local anim = string.format(splashAnims[i], n)
 
-	if version >= '0.7' then
-		runHaxeCode(
-			[[
-				var obj = game.getLuaObject("]] .. name .. [[");
-				if (obj != null && game.noteGroup != null)
-					game.noteGroup.insert(game.noteGroup.members.indexOf(game.grpNoteSplashes), obj);
-			]]
-		)
-	else
-		runHaxeCode(
-			[[
-				var obj = game.getLuaObject("]] .. name .. [[");
-				if (obj != null)
-					game.insert(game.members.indexOf(game.grpNoteSplashes), obj);
-			]]
-		)
-	end
+            addAnimationByPrefix(
+                name,
+                anim,
+                anim,
+                speed,
+                false
+            )
+        end
+    end
 
-	setProperty(name .. '.offset.x', offsetX)
-	setProperty(name .. '.offset.y', offsetY)
-	setProperty(name .. '.alpha', 1)
+    setObjectCamera(name, 'hud')
 
-	if color then
-		setProperty(name .. '.color', color)
-	end
+    -- 插入原版水花所在层级
+    if version >= '0.7' then
+        runHaxeCode([[
+            var obj = game.getLuaObject("]] .. name .. [[");
+            if (obj != null && game.noteGroup != null)
+                game.noteGroup.insert(
+                    game.noteGroup.members.indexOf(game.grpNoteSplashes),
+                    obj
+                );
+        ]])
+    else
+        runHaxeCode([[
+            var obj = game.getLuaObject("]] .. name .. [[");
+            if (obj != null)
+                game.insert(
+                    game.members.indexOf(game.grpNoteSplashes),
+                    obj
+                );
+        ]])
+    end
 
-	table.insert(splashes, {noteType, direction, name})
+    setProperty(name .. '.offset.x', offsetX)
+    setProperty(name .. '.offset.y', offsetY)
+    setProperty(name .. '.alpha', 1)
 
-	-- 播放初始动画
-	local anim = getSplashAnim(direction, noteType)
-	if anim then
-		playAnim(name, anim, true)
-	end
+    -- 保存水花
+    table.insert(
+        splashes,
+        {noteType, direction, name, not disableNoteRGB}
+    )
+
+    -- 应用双色 Shader
+    if not disableNoteRGB then
+        applyArrowRGBShader(name, direction)
+    end
+
+    -- 播放随机动画
+    local anim = getSplashAnim(direction)
+
+    if anim then
+        playAnim(name, anim, true)
+    end
 end
 
 -- ============================================================
@@ -271,13 +421,17 @@ end
 -- ============================================================
 
 function onUpdate()
-	if not isPixelStage() then return end
-	for i = 1, #splashes do
-		local name = splashes[i][3]
+    if not isPixelStage() then
+        return
+    end
 
-		if luaSpriteExists(name)
-			and getProperty(name .. '.animation.curAnim.finished') == true then
-			setProperty(name .. '.visible', false)
-		end
-	end
+    for i = 1, #splashes do
+        local name = splashes[i][3]
+
+        if luaSpriteExists(name)
+            and getProperty(name .. '.animation.curAnim.finished') == true then
+
+            setProperty(name .. '.visible', false)
+        end
+    end
 end

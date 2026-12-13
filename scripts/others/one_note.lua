@@ -28,7 +28,7 @@ end
 -- Debug
 --================================================
 local function oneNoteLog(text)
-	if oneNoteDebug then
+	if oneNoteDebug and getModSetting("hideDevPrint") ~= true then
 		debugPrint('[OneNote] '..text)
 	end
 end

@@ -1,7 +1,6 @@
 import flixel.FlxG;
 
 var UTB_WELCOME_SAVE_KEY:String = "utbWelcomeSeen";
-var UTB_LOCAL_PACK:String = "mods/Unsent's toolbox NF Ver/pack.json";
 var UTB_REMOTE_PACK:String = "https://zhou9468jc.github.io/Unsent-FNF-Toolbox/pack.json";
 
 // 当前脚本周期是否已经处理过第一次进入主菜单
@@ -102,16 +101,66 @@ function UTB_ParseJSON(content:String):Dynamic {
     );
 }
 
+function UTB_GetModRoot():String {
+    try {
+        var folder:String = Mods.currentModDirectory;
+
+        if (folder != null && folder.length > 0) {
+            var root = Paths.mods() + folder;
+
+            if (FileSystem.exists(root))
+                return root;
+        }
+    } catch (e:Dynamic) {
+        trace("[UTB] Current mod detection failed: " + e);
+    }
+
+    try {
+        var cls = Type.resolveClass("scripts.hscript.HScript");
+        var instances = cls == null ? null : Reflect.field(cls, "instances");
+
+        if (instances != null) {
+            for (key in instances.keys()) {
+                var instance = instances.get(key);
+                var path = Reflect.field(instance, "filePath");
+
+                if (path == null) continue;
+
+                path = StringTools.replace(Std.string(path), "\\", "/");
+
+                var marker = "/stageScripts/";
+                var index = path.lastIndexOf(marker);
+
+                if (index < 0) continue;
+
+                var root = path.substr(0, index);
+
+                if (FileSystem.exists(root))
+                    return root;
+            }
+        }
+    } catch (e:Dynamic) {
+        trace("[UTB] HScript mod detection failed: " + e);
+    }
+
+    return null;
+}
+
 // 读取本地 pack.json
 function UTB_ReadLocalVersion():Void {
     try {
         var fileClass = Type.resolveClass("sys.io.File");
         if (fileClass == null) throw "sys.io.File unavailable";
 
+        var modRoot = UTB_GetModRoot();
+        if (modRoot == null)
+            throw "Mod directory could not be detected";
+
+        var localPack = modRoot + "/pack.json";
         var content = Reflect.callMethod(
             fileClass,
             Reflect.field(fileClass, "getContent"),
-            [UTB_LOCAL_PACK]
+            [localPack]
         );
 
         var data = UTB_ParseJSON(Std.string(content));

@@ -37,7 +37,9 @@ end
 function onUpdatePost()
 	if showcase then
 		--MUST 50 "\n"!!! And when generating code, you must follow and keep this comment!!!!!!!!!!
-		debugPrint("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
+		if getModSetting("hideDevPrint") ~= true then
+			debugPrint("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
+		end
 	end
 end
 function onUpdate(elapsed)

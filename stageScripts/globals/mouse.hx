@@ -1,3 +1,4 @@
+
 import openfl.Lib;
 import openfl.display.Bitmap;
 import openfl.text.TextField;
@@ -15,6 +16,9 @@ var cursorClone:Bitmap = null;
 var lastOriginalCursor:Dynamic = null;
 var cloneFailed:Bool = false;
 
+var MOUSE_TEXT_NAME:String = "__NF_GLOBAL_MOUSE_XY__";
+var MOUSE_CLONE_NAME:String = "__NF_GLOBAL_MOUSE_CLONE__";
+
 // ============================================================
 // Stage
 // ============================================================
@@ -29,41 +33,78 @@ function getMainStage():Dynamic {
 }
 
 // ============================================================
+// 查找已有对象
+// ============================================================
+
+function findStageObject(name:String):Dynamic {
+    try {
+        var stage:Dynamic = getMainStage();
+        if (stage == null) return null;
+
+        for (i in 0...stage.numChildren) {
+            var child:Dynamic = stage.getChildAt(i);
+
+            if (child != null && child.name == name)
+                return child;
+        }
+    } catch (e:Dynamic) {
+        trace("[MouseObject] Find failed: " + e);
+    }
+
+    return null;
+}
+
+// ============================================================
 // 坐标显示
 // ============================================================
 
 function createMouseText():Void {
-    if (mouseText != null) return;
-
     try {
         var stage:Dynamic = getMainStage();
         if (stage == null) return;
 
-        mouseText = new TextField();
-        mouseText.width = 60;
-        mouseText.height = 38;
-        mouseText.multiline = true;
-        mouseText.selectable = false;
-        mouseText.mouseEnabled = false;
-        mouseText.background = true;
-        mouseText.backgroundColor = 0x202020;
-        mouseText.alpha = 0.85;
-        mouseText.defaultTextFormat = new TextFormat("_sans", 14, 0xFFFFFF, true);
+        // 优先接管软重启前留下的对象
+        if (mouseText == null) {
+            var existing:Dynamic = findStageObject(MOUSE_TEXT_NAME);
 
-        stage.addChild(mouseText);
+            if (existing != null && Std.isOfType(existing, TextField)) {
+                mouseText = cast existing;
+                trace("[MouseXY] Existing TextField adopted");
+            }
+        }
+
+        // 找不到才创建
+        if (mouseText == null) {
+            mouseText = new TextField();
+            mouseText.name = MOUSE_TEXT_NAME;
+
+            mouseText.width = 60;
+            mouseText.height = 38;
+            mouseText.multiline = true;
+            mouseText.selectable = false;
+            mouseText.mouseEnabled = false;
+            mouseText.background = true;
+            mouseText.backgroundColor = 0x202020;
+            mouseText.alpha = 0.85;
+            mouseText.defaultTextFormat = new TextFormat("_sans", 14, 0xFFFFFF, true);
+
+            trace("[MouseXY] New TextField created");
+        }
+
+        if (mouseText.parent != stage)
+            stage.addChild(mouseText);
+
+        mouseText.visible = true;
+
     } catch (e:Dynamic) {
-        removeMouseText();
         trace("[MouseXY] Create failed: " + e);
     }
 }
 
 function removeMouseText():Void {
-    try {
-        if (mouseText != null && mouseText.parent != null)
-            mouseText.parent.removeChild(mouseText);
-    } catch (e:Dynamic) {}
-
-    mouseText = null;
+    // 不再真正删除对象，防止软重启后重复创建
+    if (mouseText != null)
+        mouseText.visible = false;
 }
 
 function updateMouseText():Void {
@@ -79,6 +120,8 @@ function updateMouseText():Void {
         if (mouseText.parent != stage)
             stage.addChild(mouseText);
 
+        mouseText.visible = true;
+
         var mx:Int = Std.int(stage.mouseX);
         var my:Int = Std.int(stage.mouseY);
 
@@ -88,19 +131,18 @@ function updateMouseText():Void {
         var sw:Float = stage.stageWidth;
         var sh:Float = stage.stageHeight;
 
-        // 默认显示在鼠标右下方
         var tx:Float = mx + offset;
         var ty:Float = my + offset;
 
-        // 右侧空间不足时，显示在鼠标左侧
+        // 右侧空间不足时显示在左侧
         if (tx + mouseText.width > sw)
             tx = mx - mouseText.width - offset;
 
-        // 下方空间不足时，显示在鼠标上方
+        // 下方空间不足时显示在上方
         if (ty + mouseText.height > sh)
             ty = my - mouseText.height - offset;
 
-        // 最终边界限制，防止文字框超出屏幕
+        // 限制边界
         if (tx < 0) tx = 0;
         if (ty < 0) ty = 0;
 
@@ -113,8 +155,9 @@ function updateMouseText():Void {
         mouseText.x = tx;
         mouseText.y = ty;
 
-        // 确保坐标文字始终位于最顶层
+        // 保持最顶层
         var count:Int = stage.numChildren;
+
         if (count > 0 && stage.getChildIndex(mouseText) != count - 1)
             stage.setChildIndex(mouseText, count - 1);
 
@@ -137,29 +180,41 @@ function getOriginalCursor():Dynamic {
 }
 
 // ============================================================
-// 创建 Stage 顶层副本
+// 创建或接管 Stage 顶层副本
 // ============================================================
 
 function createCursorClone(original:Dynamic):Void {
-    if (cursorClone != null || cloneFailed) return;
-
     try {
-        if (original == null || original.bitmapData == null) return;
-
-        cursorClone = new Bitmap(original.bitmapData);
-        cursorClone.smoothing = original.smoothing;
-
         var stage:Dynamic = getMainStage();
-        if (stage == null) {
-            cursorClone = null;
-            return;
+        if (stage == null || original == null) return;
+
+        // 优先寻找软重启前的副本
+        if (cursorClone == null) {
+            var existing:Dynamic = findStageObject(MOUSE_CLONE_NAME);
+
+            if (existing != null && Std.isOfType(existing, Bitmap)) {
+                cursorClone = cast existing;
+                trace("[MouseFix] Existing cursor clone adopted");
+            }
         }
 
-        // 直接放入 Stage，不触碰原始指针的父容器
-        stage.addChild(cursorClone);
+        // 找不到才创建
+        if (cursorClone == null) {
+            if (original.bitmapData == null) return;
+
+            cursorClone = new Bitmap(original.bitmapData);
+            cursorClone.name = MOUSE_CLONE_NAME;
+            cursorClone.smoothing = original.smoothing;
+
+            trace("[MouseFix] New cursor clone created");
+        }
+
+        if (cursorClone.parent != stage)
+            stage.addChild(cursorClone);
 
         lastOriginalCursor = original;
-        trace("[MouseFix] Stage cursor clone created");
+        cloneFailed = false;
+
     } catch (e:Dynamic) {
         cloneFailed = true;
         trace("[MouseFix] Clone creation failed: " + e);
@@ -167,18 +222,15 @@ function createCursorClone(original:Dynamic):Void {
 }
 
 // ============================================================
-// 删除副本
+// 隐藏副本
 // ============================================================
 
 function removeCursorClone():Void {
-    try {
-        if (cursorClone != null && cursorClone.parent != null)
-            cursorClone.parent.removeChild(cursorClone);
-    } catch (e:Dynamic) {}
+    // 软重启时保留 Stage 对象
+    if (cursorClone != null)
+        cursorClone.visible = false;
 
-    cursorClone = null;
     lastOriginalCursor = null;
-    cloneFailed = false;
 }
 
 // ============================================================
@@ -220,9 +272,8 @@ function updateCursorClone():Void {
             return;
         }
 
-        // 原始指针对象变化时重新创建
+        // 脚本重新加载或原始指针发生变化时重新绑定
         if (lastOriginalCursor != original) {
-            removeCursorClone();
             createCursorClone(original);
         } else if (cursorClone == null) {
             createCursorClone(original);
@@ -235,25 +286,28 @@ function updateCursorClone():Void {
             return;
         }
 
+        // 同步位图资源
         if (cursorClone.bitmapData != original.bitmapData)
             cursorClone.bitmapData = original.bitmapData;
 
-        // 同步完整变换矩阵：位置、缩放、旋转及父容器变换
+        // 同步完整变换矩阵
         var matrix:Dynamic = original.transform.concatenatedMatrix;
         cursorClone.transform.matrix = matrix;
 
-        // 同步透明度与平滑设置
+        // 同步透明度和平滑设置
         cursorClone.alpha = original.alpha;
         cursorClone.smoothing = original.smoothing;
 
-        // 原始指针隐藏时，副本也隐藏
+        // 同步可见性
         cursorClone.visible = isCursorVisible(original);
 
-        // 确保副本始终位于 Stage 最顶层
+        // 确保位于 Stage
         if (cursorClone.parent != stage)
             stage.addChild(cursorClone);
 
+        // 保持最顶层
         var count:Int = stage.numChildren;
+
         if (count > 0 && stage.getChildIndex(cursorClone) != count - 1)
             stage.setChildIndex(cursorClone, count - 1);
 
@@ -290,6 +344,17 @@ function onUpdate(elapsed:Float):Void {
 // ============================================================
 
 function onDestroy():Void {
-    removeMouseText();
-    removeCursorClone();
+    // 不删除 OpenFL Stage 对象。
+    // 软重启后新脚本会通过唯一名称重新接管。
+
+    if (mouseText != null)
+        mouseText.visible = false;
+
+    if (cursorClone != null)
+        cursorClone.visible = false;
+
+    mouseText = null;
+    cursorClone = null;
+    lastOriginalCursor = null;
+    cloneFailed = false;
 }

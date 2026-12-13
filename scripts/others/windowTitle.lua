@@ -255,7 +255,9 @@ function onEndSong()
     or type(missCount) ~= "number"
     or type(songRating) ~= "number"
     or type(isBotPlay) ~= "boolean" then
-        debugPrint("[Unsent] Failed to read PlayState data!")
+        if getModSetting("hideDevError") ~= true then
+            debugPrint("[Unsent] Failed to read PlayState data!")
+        end
         return
     end
 
@@ -263,7 +265,9 @@ function onEndSong()
     if played ~= played
     or missCount ~= missCount
     or songRating ~= songRating then
-        debugPrint("[Unsent] Invalid PlayState data!")
+        if getModSetting("hideDevError") ~= true then
+            debugPrint("[Unsent] Invalid PlayState data!")
+        end
         return
     end
 

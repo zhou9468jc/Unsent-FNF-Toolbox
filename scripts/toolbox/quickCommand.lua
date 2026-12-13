@@ -6,6 +6,8 @@
 
 local commands = {}
 local loaded = false
+local hideDevPrint = getModSetting("hideDevPrint") == true
+local hideDevError = getModSetting("hideDevError") == true
 
 
 local DefaultLang =
@@ -25,7 +27,17 @@ local function qcPrint(text)
 
 	text = tostring(text)
 
-	debugPrint(text)
+	local lowerText = text:lower()
+	local isError =
+		lowerText:find("error", 1, true) ~= nil
+		or lowerText:find("cannot", 1, true) ~= nil
+		or lowerText:find("unknown", 1, true) ~= nil
+		or lowerText:find("failed", 1, true) ~= nil
+
+	if (isError and not hideDevError)
+	or (not isError and not hideDevPrint) then
+		debugPrint(text)
+	end
 
 	if type(runHaxeCode) == "function" then
 
