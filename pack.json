@@ -1,6 +1,6 @@
 {
     "name": "Unsent's toolbox",
-    "description": "Version: 3.0\n\nA developer and extra functions toolbox designed for NovaFlare Engine 1.2.x.\n\nGitHub Repository:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/\n\nUpdate Log:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/releases/tag/v3.0",
+    "description": "Version: 3.1\n\nA developer and extra functions toolbox designed for NovaFlare Engine 1.2.x.\n\nGitHub Repository:\nhttps://github.com/zhou9468jc/Unsent-FNF-Toolbox/\n\nTip: Hold Shift and Press F6 to open toolbox settings on any states.",
     "restart": true,
     "runsGlobally": true,
     "color": [
@@ -8,7 +8,7 @@
         188,
         144
     ],
-    "UTB_version": "3.0",
-    "UTB_discription_Chinese": "Version3.0\n本版本添加了进行了一些优化以及修复一些bug。",
-    "UTB_discription_English": "Version 3.0\nThis version adds some optimizations and fixes some bugs."
+    "UTB_version": "3.1",
+    "UTB_discription_Chinese": "Version3.1\n本版本增加了V-Slice Holdcover、 V-Slice Note Splash着色器以及修复一些bug。",
+	"UTB_discription_English": "Version 3.1\nThis version adds V-Slice Hold Cover and V-Slice Note Splash shaders, along with several bug fixes."
 }

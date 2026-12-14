@@ -124,5 +124,6 @@ function onUpdate(elapsed:Float) {
     if (speed == null) return;
 
     for (ghost in testGhosts)
-        ghost.velocity.y = -450 * speed;
+        if (ClientPrefs.data.downScroll) ghost.velocity.y = 450 * speed;
+        else ghost.velocity.y = -450 * speed;
 }

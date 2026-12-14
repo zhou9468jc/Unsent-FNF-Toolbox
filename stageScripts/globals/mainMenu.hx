@@ -37,7 +37,7 @@ function onUpdatePost(elapsed) {
 		12,
 		FlxG.height - 64,
 		400,
-		"Unsent's Toolbox v 3.0",
+		"Unsent's Toolbox v 3.1",
 		12
 	);
 

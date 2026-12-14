@@ -364,14 +364,6 @@
 			"UTB Punishment"
 		]
 	},
-// 注意：PE的Tjson解析器允许这样的注释且不会报错！
-//	{
-//		"save": "ghostTapPunishment",
-//		"name": "Ghost Tap Punishment",
-//		"type": "bool",
-//		"description": "Enable Ghost Tap punishment. If disabled, Ghost Taps will not be counted or punished.\n开启后限制空敲频率放止乱按。",
-//		"value": false
-//	},
 	{
 		"save": "ghostTapLimit",
 		"name": "   Ghost Tap Limit  :",
@@ -499,13 +491,6 @@
 		"name": "Better Rank",
 		"type": "bool",
 		"description": "Enable better final rating.\n打开后获得更好的评级。",
-		"value": true
-	},
-	{
-		"save": "pauseMusic",
-		"name": "Enable ToolBox Pause Music",
-		"type": "bool",
-		"description": "Enable ToolBox Pause Music.\n启用工具箱的暂停音乐。",
 		"value": true
 	},
 	{

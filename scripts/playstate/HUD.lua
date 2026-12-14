@@ -5,10 +5,11 @@
 
 local bottomBGEnabled = getModSetting('unsentBottomHUDBackground')
 local showcase = getModSetting('showCaseMode')
-local bottomBGAlpha = tonumber(getModSetting('unsentBottomHUDBackgroundAlpha'))
+local bottomBGAlpha = getModSetting('unsentBottomHUDBackgroundAlpha')
 
 if bottomBGEnabled == nil then bottomBGEnabled = false end
 if bottomBGAlpha == nil then bottomBGAlpha = 0.65 end
+bottomBGAlpha = tonumber(bottomBGAlpha) or 0.65
 
 bottomBGAlpha = math.max(0, math.min(1, bottomBGAlpha))
 
