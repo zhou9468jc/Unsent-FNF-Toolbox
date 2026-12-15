@@ -37,6 +37,7 @@ Unsent's Toolbox 是一款专为 **NovaFlare Engine 1.2.x** 打造的调试工�
 - **Taunt（嘲讽）互动**
 - **V-Slice 风格血条平滑效果**
 - **玩家 / 对手长按 Cover 效果**
+- **修复原先引擎的一些问题**
 
 ## ⚠️ 重要提醒
 
@@ -346,6 +347,7 @@ Unsent's Toolbox is a debugging toolkit mod designed specifically for **NovaFlar
 - **Taunt Interactions**
 - **V-Slice-Style Smooth Health Bar**
 - **Player / Opponent Hold Cover Effects**
+- **Fixed some pre-existing issues in the original engine.**
 
 ## ⚠️ Important Notes
 
