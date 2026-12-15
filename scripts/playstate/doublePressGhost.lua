@@ -104,7 +104,7 @@ local function ghostTrail(c, d)
 		return
 	end
 
-	local ghost = c .. "Ghost"
+	local ghost = "unsent_" .. c .. "Ghost"
 	local group = c == "extra" and "dad" or c
 	local imageFile = getProperty(c .. ".imageFile")
 
@@ -206,7 +206,9 @@ local function ghostTrail(c, d)
 
 	local moveX = getProperty(ghost .. ".x")
 	local moveY = getProperty(ghost .. ".y")
-
+	if moveX == nil or moveY == nil then
+		return
+	end
 	local direction = getAnimationDirection(d[1])
 
 	if direction then

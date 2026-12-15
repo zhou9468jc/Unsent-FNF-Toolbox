@@ -668,13 +668,6 @@
 		"value": false
 	},
 	{
-		"save": "fixCamera",
-		"name": "Camera Tween Fix",
-		"type": "bool",
-		"description": "Prevent Lua camera scroll tweening from conflicting with engine camera follow.\n防止 Lua 相机滚动补间与引擎相机跟随发生冲突。",
-		"value": false
-	},
-	{
 		"save": "muse",
 		"name": "MuseDash",
 		"type": "bool",
