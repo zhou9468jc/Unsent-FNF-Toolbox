@@ -212,7 +212,7 @@ function hideNFEUI()
         hidden = true
     else
         if getModSetting("hideDevError") ~= true then
-            debugPrint('[Unsent VSlice HUD] Failed to hide NFE UI')
+            debugPrint("[Unsent's Toolbox] [VSlice HUD] Failed to hide NFE UI")
         end
     end
 end
@@ -269,7 +269,7 @@ function restoreNFEUI()
         hidden = false
     else
         if getModSetting("hideDevError") ~= true then
-            debugPrint('[Unsent VSlice HUD] Failed to restore NFE UI')
+            debugPrint("[Unsent's Toolbox] [VSlice HUD] Failed to restore NFE UI")
         end
     end
 end
@@ -491,6 +491,7 @@ function onCreate()
         addHScript("extraScript/iconScale.hx")
 		addHScript("extraScript/vslice_note.hx")
         addLuaScript("extraScript/vslice-hold.lua")
+        addLuaScript("extraScript/vslice-rating.lua")
     end
 
     if enable then

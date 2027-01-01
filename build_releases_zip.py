@@ -6,23 +6,14 @@ from fnmatch import fnmatch
 # Build Configuration
 # ============================================================
 
-# Mod source directory
 SOURCE_DIR = Path(__file__).resolve().parent
-
-# Output directory
 OUTPUT_DIR = SOURCE_DIR / "releases"
-
-# Root folder inside the ZIP.
 ZIP_ROOT_DIR = "Unsent's Toolbox NF Ver"
 
 # ============================================================
 # Exclude Configuration
 # ============================================================
 
-# Exclude folders.
-#
-# Folder names or paths relative to SOURCE_DIR.
-#
 EXCLUDE_DIRS = {
     ".git",
     "releases",
@@ -33,10 +24,6 @@ EXCLUDE_DIRS = {
     ".vscode",
 }
 
-# Exclude specific files.
-#
-# Paths are relative to SOURCE_DIR.
-#
 EXCLUDE_FILES = {
     "scripts/KeySettingInterpreter.txt",
     "build_releases_zip.py",
@@ -44,50 +31,138 @@ EXCLUDE_FILES = {
     "update_version.py",
     ".gitignore",
     ".luarc.json",
+    ".utb_webhelper_status.json",
+    ".utb_webhelper_request.json",
 }
 
-# Exclude files by filename pattern.
-#
-# Supports:
-#     * = any number of characters
-#     ? = one character
-#
-# Examples:
-#     "*.nobuild"
-#     ".NoBuild_*"
-#
 EXCLUDE_PATTERNS = {
     "*.nobuild",
     ".NoBuild_*",
 }
 
 # ============================================================
+# .gitignore Loading
+# ============================================================
+
+def load_gitignore_rules():
+    """
+    读取 SOURCE_DIR 下的 .gitignore，返回其中的规则列表。
+    每条规则为 (pattern, is_dir_only, is_negation)。
+    忽略空行和 # 注释行。
+    """
+    gitignore_path = SOURCE_DIR / ".gitignore"
+    rules = []
+
+    if not gitignore_path.is_file():
+        return rules
+
+    for raw_line in gitignore_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        is_negation = False
+        if line.startswith("!"):
+            is_negation = True
+            line = line[1:].strip()
+            if not line:
+                continue
+
+        is_dir_only = line.endswith("/")
+        if is_dir_only:
+            line = line.rstrip("/")
+
+        # 去掉开头的斜杠（表示锚定到根目录）
+        anchored = line.startswith("/")
+        if anchored:
+            line = line.lstrip("/")
+
+        rules.append({
+            "pattern": line,
+            "dir_only": is_dir_only,
+            "negation": is_negation,
+            "anchored": anchored,
+        })
+
+    return rules
+
+
+def match_gitignore_rule(relative_posix, is_dir, rule):
+    """
+    判断某个相对路径是否匹配单条 gitignore 规则。
+    relative_posix: 相对 SOURCE_DIR 的 posix 路径
+    is_dir: 该路径是否为目录
+    """
+    pattern = rule["pattern"]
+
+    if rule["dir_only"] and not is_dir:
+        return False
+
+    # 锚定规则：只在根目录匹配
+    if rule["anchored"]:
+        return fnmatch(relative_posix, pattern)
+
+    # 非锚定规则：可匹配任意层级
+    # 先尝试整体匹配
+    if fnmatch(relative_posix, pattern):
+        return True
+
+    # 再尝试匹配路径中的任意一段（gitignore 语义）
+    parts = relative_posix.split("/")
+    for i in range(len(parts)):
+        sub_path = "/".join(parts[i:])
+        if fnmatch(sub_path, pattern):
+            return True
+        if fnmatch(parts[i], pattern):
+            return True
+
+    return False
+
+
+def is_excluded_by_gitignore(relative_posix, is_dir, gitignore_rules):
+    """
+    按 gitignore 规则判断是否排除。
+    后出现的规则优先（支持 ! 取反）。
+    """
+    excluded = False
+
+    for rule in gitignore_rules:
+        if match_gitignore_rule(relative_posix, is_dir, rule):
+            excluded = not rule["negation"]
+
+    return excluded
+
+
+# ============================================================
 # Helper Functions
 # ============================================================
 
 def normalize_path(path):
-    """Convert a path to a ZIP-friendly relative path."""
     return path.as_posix()
 
 
-def is_excluded(file_path):
-    """Check whether a file should be excluded."""
+def is_excluded(file_path, gitignore_rules):
     relative_path = file_path.relative_to(SOURCE_DIR)
     relative_posix = normalize_path(relative_path)
 
-    # Exact file exclusion
+    # 精确文件排除
     if relative_posix in EXCLUDE_FILES:
         return True, "excluded file"
 
-    # Filename pattern exclusion
+    # 文件名模式排除
     for pattern in EXCLUDE_PATTERNS:
         if fnmatch(file_path.name, pattern):
             return True, f"excluded by pattern: {pattern}"
 
-    # Directory exclusion
+    # 目录排除
     for part in relative_path.parts[:-1]:
         if part in EXCLUDE_DIRS:
             return True, f"excluded directory: {part}"
+
+    # .gitignore 规则排除
+    if is_excluded_by_gitignore(relative_posix, False, gitignore_rules):
+        return True, "excluded by .gitignore"
 
     return False, ""
 
@@ -97,7 +172,6 @@ def is_excluded(file_path):
 # ============================================================
 
 def ask_version():
-    """Ask the user for the release version."""
     while True:
         version = input("请输入发布版本号: ").strip()
 
@@ -105,9 +179,6 @@ def ask_version():
             print("[ERROR] 版本号不能为空。")
             continue
 
-        # Allow users to enter either:
-        # 2.4.4
-        # v2.4.4
         if version.lower().startswith("v"):
             version = version[1:].strip()
 
@@ -145,6 +216,9 @@ def build_release(version):
         output_path.relative_to(SOURCE_DIR)
     )
 
+    # 加载 .gitignore 规则
+    gitignore_rules = load_gitignore_rules()
+
     files_added = 0
     files_excluded = 0
     excluded_list = []
@@ -157,9 +231,12 @@ def build_release(version):
     print(f"Version: v{version}")
     print(f"Source : {SOURCE_DIR}")
     print(f"Output : {output_path}")
+    if gitignore_rules:
+        print(f".gitignore rules loaded: {len(gitignore_rules)}")
+    else:
+        print(".gitignore rules loaded: 0 (none found)")
     print()
 
-    # Remove previous build with the same version
     if output_path.exists():
         print(f"[INFO] Removing old release: {output_path.name}")
         output_path.unlink()
@@ -172,7 +249,6 @@ def build_release(version):
         compresslevel=9
     ) as archive:
 
-        # Create the root folder inside the ZIP first.
         archive.writestr(f"{ZIP_ROOT_DIR}/", "")
 
         for file_path in SOURCE_DIR.rglob("*"):
@@ -182,7 +258,6 @@ def build_release(version):
             relative_path = file_path.relative_to(SOURCE_DIR)
             relative_posix = normalize_path(relative_path)
 
-            # Always exclude the output ZIP itself
             if relative_posix == output_relative:
                 files_excluded += 1
                 excluded_list.append(
@@ -190,7 +265,7 @@ def build_release(version):
                 )
                 continue
 
-            excluded, reason = is_excluded(file_path)
+            excluded, reason = is_excluded(file_path, gitignore_rules)
 
             if excluded:
                 files_excluded += 1

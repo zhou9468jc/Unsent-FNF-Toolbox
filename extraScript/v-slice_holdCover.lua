@@ -9,6 +9,7 @@
 -- Settings
 -- ============================================================
 
+local limit = 50
 local enableHoldCover = getModSetting('holdCover')
 if enableHoldCover == nil then enableHoldCover = true end
 
@@ -137,7 +138,7 @@ local function applyArrowRGBShader(tag, direction)
     end)
 
     if not success then
-        debugPrint('Hold Cover Shader Error: ' .. tostring(err))
+        debugPrint("[Unsent's Toolbox] Hold Cover Shader Error: " .. tostring(err), 'red')
         return false
     end
 
@@ -382,10 +383,10 @@ function onCreatePost()
 
     -- Read the current chart's Disable Note RGB setting.
     local chartSetting = getPropertyFromClass('states.PlayState', 'SONG.disableNoteRGB')
-    disableNoteRGB = chartSetting == true or getModSetting('disableCoverRGB') == true 
+    disableNoteRGB = chartSetting == true or getModSetting('disableCoverRGB') == true or getPropertyFromClass('backend.ClientPrefs', 'data.shaders') ~= true
 
     runHaxeCode([[
-        trace("Hold Cover (Player): " + (]] ..
+        trace("[Unsent's Toolbox] Hold Cover (Player): " + (]] ..
         (disableNoteRGB and 'true' or 'false') ..
         [[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
     ]])
@@ -465,7 +466,7 @@ end
 -- ============================================================
 
 local function startCover(direction, sustainLength)
-    if not sustainLength or sustainLength <= 150 then
+    if not sustainLength or sustainLength <= limit then
         return
     end
 

@@ -29,7 +29,7 @@ end
 --================================================
 local function oneNoteLog(text)
 	if oneNoteDebug and getModSetting("hideDevPrint") ~= true then
-		debugPrint('[OneNote] '..text)
+		debugPrint("[Unsent's Toolbox] [OneNote] "..text)
 	end
 end
 

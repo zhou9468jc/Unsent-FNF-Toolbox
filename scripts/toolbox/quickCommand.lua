@@ -8,7 +8,9 @@ local commands = {}
 local loaded = false
 local hideDevPrint = getModSetting("hideDevPrint") == true
 local hideDevError = getModSetting("hideDevError") == true
-
+if getModSetting("developerMode") ~= true then
+	close()
+end
 
 local DefaultLang =
 {
@@ -26,6 +28,11 @@ local DefaultLang =
 local function qcPrint(text)
 
 	text = tostring(text)
+	local prefix = "[Unsent's Toolbox] "
+
+	if text:sub(1, #prefix) ~= prefix then
+		text = prefix .. text
+	end
 
 	local lowerText = text:lower()
 	local isError =

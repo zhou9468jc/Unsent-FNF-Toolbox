@@ -36,7 +36,7 @@ local languages = safeReadJson("data/language.json") or {HUD_ScoreText_Format = 
 local language = getModSetting("language")
 if language == nil then
 	local text =
-		"[Unsent's ToolBox] Error : "
+		"[Unsent's Toolbox] Error : "
 		..((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
 	if getModSetting("hideDevError") ~= true then
 		debugPrint(text,"red")

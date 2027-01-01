@@ -8,7 +8,7 @@ local oldPrefs={}
 local showcase=false
 
 function onCreatePost()
-	runHaxeCode([[trace("[Unsent's ToolBox] SHOWCASE SCRIPT RUN");]])
+	runHaxeCode([[trace("[Unsent's Toolbox] SHOWCASE SCRIPT RUN");]])
 
 	if unsentAdvancedDebugLog then
 		unsentAdvancedDebugLog('Showcase script initialized')
@@ -17,17 +17,17 @@ function onCreatePost()
 	-- 初始化时只读取一次 Showcase Mode
 	local showcaseSetting=getModSetting('showCaseMode')
 
-	runHaxeCode([[trace("[Unsent's ToolBox] showCaseMode = ]] .. tostring(showcaseSetting) .. [[");]])
+	runHaxeCode([[trace("[Unsent's Toolbox] showCaseMode = ]] .. tostring(showcaseSetting) .. [[");]])
 
 	if showcaseSetting then
 		showcase=true
 
-		runHaxeCode([[trace("[Unsent's ToolBox] showcase variable = true");]])
+		runHaxeCode([[trace("[Unsent's Toolbox] showcase variable = true");]])
 
 		savePrefs()
 
 		runHaxeCode([[
-			trace("[Unsent's ToolBox] Now in Showcase Mode!");
+			trace("[Unsent's Toolbox] Now in Showcase Mode!");
 		]])
 	else
 		showcase=false

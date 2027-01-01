@@ -140,51 +140,51 @@ local function setTitle(code, value)
 				
 		elseif botPlay == true then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty .. " - Botplay"
+                .. " ― " .. Difficulty .. " - Botplay"
 				
         elseif code == 1 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty .. " - " .. Combo .. " Combo"
+                .. " ― " .. Difficulty .. " - " .. Combo .. " Combo"
 
         elseif code == 2 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty .. " - " .. Combo .. " Combo"
+                .. " ― " .. Difficulty .. " - " .. Combo .. " Combo"
                 .. " - " .. getLang(false, "Window_Title_Paused")
 
         elseif code == 3 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty
+                .. " ― " .. Difficulty
                 .. " - " .. getLang(false, "Window_Title_Gameover")
                 .. " - " .. tostring(getPropertyFromClass('PlayState', 'deathCounter')+1 or "Unknown") .. " Deaths"
 
         elseif code == 4 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty
+                .. " ― " .. Difficulty
                 .. " - " .. getLang(false, "Window_Title_GameStart")
 
         elseif code == 5 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty
+                .. " ― " .. Difficulty
                 .. " - " .. getLang(false, "Window_Title_AP")
 
         elseif code == 6 then
             local rating = tonumber(getProperty("ratingPercent")) or 0
 
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty
+                .. " ― " .. Difficulty
                 .. " - " .. getLang(false, "Window_Title_FC") .. " "
                 .. tostring(math.floor(rating * 100 + 0.5))
 
         elseif code == 9 then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty
+                .. " ― " .. Difficulty
                 .. " - " .. tostring(value or "")
         end
 
     else
 		if getModSetting("showCaseMode") == true then
             suffix = suffix .. " - " .. tostring(songName or "")
-                .. "―" .. Difficulty .. " - Showcase"
+                .. " ― " .. Difficulty .. " - Showcase"
         elseif code == 1 then
             suffix = suffix .. " - " .. tostring(songName or "")
 
@@ -256,7 +256,7 @@ function onEndSong()
     or type(songRating) ~= "number"
     or type(isBotPlay) ~= "boolean" then
         if getModSetting("hideDevError") ~= true then
-            debugPrint("[Unsent] Failed to read PlayState data!")
+            debugPrint("[Unsent's Toolbox] Failed to read PlayState data!")
         end
         return
     end
@@ -266,7 +266,7 @@ function onEndSong()
     or missCount ~= missCount
     or songRating ~= songRating then
         if getModSetting("hideDevError") ~= true then
-            debugPrint("[Unsent] Invalid PlayState data!")
+            debugPrint("[Unsent's Toolbox] Invalid PlayState data!")
         end
         return
     end

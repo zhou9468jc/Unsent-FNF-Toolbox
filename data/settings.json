@@ -12,6 +12,8 @@
 		"name": "Output Language",
 		"type": "string",
 		"description": "Set ToolBox output language...\n设置工具箱输出语言...",
+		"description_chinese": "设置工具箱输出语言...",
+		"description_english": "Set ToolBox output language...",
 		"value": "English",
 		"options": ["English","Chinese"]
 	},
@@ -30,6 +32,8 @@
 		"name": "Enable Debug ToolBox",
 		"type": "bool",
 		"description": "If enabled, debugging shortcut keys can be used.\n开启后可使用调试快捷键。",
+		"description_chinese": "开启后可使用调试快捷键。",
+		"description_english": "If enabled, debugging shortcut keys can be used.",
 		"value": false
 	},
 	{
@@ -37,6 +41,8 @@
 		"name": "Soft Pause",
 		"type": "bool",
 		"description": "Enable Soft Pause. It can Soft Pause the game without pausing scripts.\n开启后可软暂停游戏而不暂停脚本",
+		"description_chinese": "开启后可软暂停游戏而不暂停脚本",
+		"description_english": "Enable Soft Pause. It can Soft Pause the game without pausing scripts.",
 		"value": false
 	},
 	{
@@ -44,6 +50,8 @@
 		"name": "Independent Scroll Speed",
 		"type": "bool",
 		"description": "When enabled, changing the playback rate will not affect the note scroll speed.\n开启后调整播放速度时不会更改滚动速度。",
+		"description_chinese": "开启后调整播放速度时不会更改滚动速度。",
+		"description_english": "When enabled, changing the playback rate will not affect the note scroll speed.",
 		"value": false
 	},
 	{
@@ -51,6 +59,8 @@
 		"name": "Hide Tools Debug Print",
 		"type": "bool",
 		"description": "If enabled, debug shortcut key prints will be hidden.\n关闭后工具箱左上角的输出会被隐藏。",
+		"description_chinese": "关闭后工具箱左上角的输出会被隐藏。",
+		"description_english": "If enabled, debug shortcut key prints will be hidden.",
 		"value": false
 	},
 	{
@@ -58,6 +68,8 @@
 		"name": "Hide Tools Error/Warn Prints",
 		"type": "bool",
 		"description": "If enabled, debug shortcut key error and warning prints will be hidden.\n关闭后工具箱左上角的报错和警告信息会被隐藏。",
+		"description_chinese": "关闭后工具箱左上角的报错和警告信息会被隐藏。",
+		"description_english": "If enabled, debug shortcut key error and warning prints will be hidden.",
 		"value": false
 	},
 	{
@@ -65,6 +77,8 @@
 		"name": "Change Botplay Text",
 		"type": "bool",
 		"description": "If disabled, using this tool to toggle the Botplay switch will not change the \"botplayTxt.visible\" state.\n开启后使用工具箱开关Botplay时不会动\"botplayTxt.visible\"状态。",
+		"description_chinese": "开启后使用工具箱开关Botplay时不会动\"botplayTxt.visible\"状态。",
+		"description_english": "If disabled, using this tool to toggle the Botplay switch will not change the \"botplayTxt.visible\" state.",
 		"value": true
 	},
 	{
@@ -72,6 +86,8 @@
 		"name": "Showcase Mode",
 		"type": "bool",
 		"description": "Enable recording showcase mode. Hide HUD, judgement information, strums and hide judgement notes.\n展示模式，开启后会隐藏ui，箭头，判定线等等元素，适合录屏。",
+		"description_chinese": "展示模式，开启后会隐藏ui，箭头，判定线等等元素，适合录屏。",
+		"description_english": "Enable recording showcase mode. Hide HUD, judgement information, strums and hide judgement notes.",
 		"value": false
 	},
 	{
@@ -80,6 +96,8 @@
 		"format": "     %v%",
 		"type": "percent",
 		"description": "Set the transparency of strum arrows during Showcase Mode. 0% disables this feature.\n设置开启展示模式时判定线透明度，设为0%完全透明。",
+		"description_chinese": "设置开启展示模式时判定线透明度，设为0%完全透明。",
+		"description_english": "Set the transparency of strum arrows during Showcase Mode. 0% disables this feature.",
 		"value": 0,
 		"min": 0,
 		"max": 1,
@@ -93,6 +111,8 @@
 		"format": "     %v%",
 		"type": "percent",
 		"description": "Set the transparency of the health bar and icons during Showcase Mode.\n0% disables this feature.\n设置开启展示模式时血条和小图标透明度，设为0%完全透明。",
+		"description_chinese": "设置开启展示模式时血条和小图标透明度，设为0%完全透明。",
+		"description_english": "Set the transparency of the health bar and icons during Showcase Mode.\n0% disables this feature.",
 		"value": 0,
 		"min": 0,
 		"max": 1,
@@ -105,6 +125,8 @@
 		"name": "   Pureful Showcase",
 		"type": "bool",
 		"description": "When enabled, automatically clears HUD Lua Sprites created by other scripts during Showcase Mode.\n开启后，将在展示模式下自动清理其他脚本创建的 HUD Lua Sprite。",
+		"description_chinese": "开启后，将在展示模式下自动清理其他脚本创建的 HUD Lua Sprite。",
+		"description_english": "When enabled, automatically clears HUD Lua Sprites created by other scripts during Showcase Mode.",
 		"value": false
 	},
 	{
@@ -123,6 +145,8 @@
 		"format": "   %v",
 		"type": "string",
 		"description": "Select the key used to taunt.\n选择用于嘲笑的键盘按键。",
+		"description_chinese": "选择用于嘲笑的键盘按键。",
+		"description_english": "Select the key used to taunt.",
 		"value": "Disable",
 		"options": [
 			"Disable", "A", "B", "C", "D", "E", "F", "G",
@@ -145,6 +169,8 @@
 		"format": "   %v",
 		"type": "string",
 		"description": "Select which character plays the \"Hey\" animation.\n选择嘲笑时那个角色播放\"Hey\"动画。",
+		"description_chinese": "选择嘲笑时那个角色播放\"Hey\"动画。",
+		"description_english": "Select which character plays the \"Hey\" animation.",
 		"value": "BF",
 		"options": [
 			"BF",
@@ -158,6 +184,8 @@
 		"type": "float",
 		"format": "   %vs",
 		"description": "Set how long the \"Hey\" animation lasts.\n调整\"Hey\"动画的播放时长。",
+		"description_chinese": "调整\"Hey\"动画的播放时长。",
+		"description_english": "Set how long the \"Hey\" animation lasts.",
 		"value": 0.6,
 		"decimals": 1,
 		"min": 0.1,
@@ -171,6 +199,8 @@
 		"format": "   %v%",
 		"type": "percent",
 		"description": "Set the volume of the \"Hey\" sound effect when taunting.\n调整\"Hey\"音效的音量。",
+		"description_chinese": "调整\"Hey\"音效的音量。",
+		"description_english": "Set the volume of the \"Hey\" sound effect when taunting.",
 		"value": 1,
 		"min": 0,
 		"max": 1,
@@ -193,6 +223,8 @@
 		"name": "Health Bar Smoothing",
 		"type": "bool",
 		"description": "Smoothly interpolates health changes instead of applying them instantly.\n开启后拥有更平滑的血条。",
+		"description_chinese": "开启后拥有更平滑的血条。",
+		"description_english": "Smoothly interpolates health changes instead of applying them instantly.",
 		"value": false
 	},
 	{
@@ -201,6 +233,8 @@
 		"format": "  %v",
 		"type": "string",
 		"description": "Configure how the health bar smoothing behaves.\n设置血条缓动的运作模式。\nIL = VS Impostor Legacy",
+		"description_chinese": "设置血条缓动的运作模式。\nIL = VS Impostor Legacy",
+		"description_english": "Configure how the health bar smoothing behaves.",
 		"value": "Auto",
 		"options": [
 			"Auto",
@@ -215,6 +249,8 @@
 		"format": "   %v",
 		"type": "float",
 		"description": "Controls how quickly the displayed health follows the target health.\n调整血条缓动的速度。",
+		"description_chinese": "调整血条缓动的速度。",
+		"description_english": "Controls how quickly the displayed health follows the target health.",
 		"value":10,
 		"decimals": 1,
 		"min": 1,
@@ -227,6 +263,8 @@
 		"name": "Opponent Health Drain",
 		"type": "bool",
 		"description": "Makes opponent notes reduce player health.\n开启后对手可以推条(但是更智能)。",
+		"description_chinese": "开启后对手可以推条(但是更智能)。",
+		"description_english": "Makes opponent notes reduce player health.",
 		"value": false
 	},
 	{
@@ -235,6 +273,8 @@
 		"format": "  %v",
 		"type": "float",
 		"description": "Health reduced by a normal opponent note when Opponent Health Drain is enabled.\n调整对手按一个箭头扣多少血。",
+		"description_chinese": "调整对手按一个箭头扣多少血。",
+		"description_english": "Health reduced by a normal opponent note when Opponent Health Drain is enabled.",
 		"value": 0.022,
 		"decimals": 3,
 		"min": 0,
@@ -248,6 +288,8 @@
 		"format": "  %v",
 		"type": "float",
 		"description": "Health reduced by an opponent sustain note when Opponent Health Drain is enabled.\n调整对手长按条每节扣多少血。",
+		"description_chinese": "调整对手长按条每节扣多少血。",
+		"description_english": "Health reduced by an opponent sustain note when Opponent Health Drain is enabled.",
 		"value": 0.018,
 		"decimals": 3,
 		"min": 0,
@@ -260,6 +302,8 @@
 		"name": "Force Opponent Push",
 		"type": "bool",
 		"description": "Always use Toolbox opponent push without detecting external scripts.\n开启后工具箱将强制推条而不再检测其他脚本。",
+		"description_chinese": "开启后工具箱将强制推条而不再检测其他脚本。",
+		"description_english": "Always use Toolbox opponent push without detecting external scripts.",
 		"value": false
 	},
 	{
@@ -267,6 +311,8 @@
 		"name": "V-Slice HUD",
 		"type": "bool",
 		"description": "Changes the HUD style to match V-Slice.\n开启后使用V-Slice那样的界面。",
+		"description_chinese": "开启后使用V-Slice那样的界面。",
+		"description_english": "Changes the HUD style to match V-Slice.",
 		"value": false
 	},
 	{
@@ -274,13 +320,17 @@
 		"name": "   Disable Note Splash RGB",
 		"type": "bool",
 		"description": "Use the original Note Splash assets instead of the shared RGB shader atlas.\n使用固定四色 Note Splash 素材，不自动使用 RGB 着色器贴图。",
+		"description_chinese": "使用固定四色 Note Splash 素材，不自动使用 RGB 着色器贴图。",
+		"description_english": "Use the original Note Splash assets instead of the shared RGB shader atlas.",
 		"value": false
 	},
 	{
 		"save": "makeRatingsOnGame",
-		"name": "Show Ratings On Stage",
+		"name": "   Show Ratings On Stage",
 		"type": "bool",
 		"description": "When \"V-Slice HUD\" is enabled, display the rating on the stage instead of the HUD.\n开启“V-Slice HUD”时将评级显示在舞台而非HUD。",
+		"description_chinese": "开启“V-Slice HUD”时将评级显示在舞台而非HUD。",
+		"description_english": "When \"V-Slice HUD\" is enabled, display the rating on the stage instead of the HUD.",
 		"value": false
 	},
 	{
@@ -288,6 +338,8 @@
 		"name": "Enable Sustain Note Reward",
 		"type": "bool",
 		"description": "If enabled, sustain notes can restore health and give score(make opponent sustain note can reduce health).\n开启后长条可以回血以及获得分数(对手长条也能推条)。",
+		"description_chinese": "开启后长条可以回血以及获得分数(对手长条也能推条)。",
+		"description_english": "If enabled, sustain notes can restore health and give score(make opponent sustain note can reduce health).",
 		"value": false
 	},
 	{
@@ -296,6 +348,8 @@
 		"format": "   %v",
 		"type": "float",
 		"description": "Health gained or lost for each sustain note tick.\n调整长按条每节回多少血。",
+		"description_chinese": "调整长按条每节回多少血。",
+		"description_english": "Health gained or lost for each sustain note tick.",
 		"value": 0.020,
 		"decimals": 3,
 		"min": 0,
@@ -308,6 +362,8 @@
 		"name": "Hold Cover",
 		"type": "bool",
 		"description": "Enable the V-Slice-style hold cover effect.\n开启后长按会有V-Slice那样的长按效果。",
+		"description_chinese": "开启后长按会有V-Slice那样的长按效果。",
+		"description_english": "Enable the V-Slice-style hold cover effect.",
 		"value": true
 	},
 	{
@@ -315,6 +371,8 @@
 		"name": "   Disable Hold Cover RGB",
 		"type": "bool",
 		"description": "Use the original separate Hold Cover assets instead of the shared RGB shader atlas.\n使用原版四色 Hold Cover 素材，不自动使用 RGB 着色器贴图。",
+		"description_chinese": "使用原版四色 Hold Cover 素材，不自动使用 RGB 着色器贴图。",
+		"description_english": "Use the original separate Hold Cover assets instead of the shared RGB shader atlas.",
 		"value": false
 	},
 	{
@@ -323,6 +381,8 @@
 		"format": "    %v",
 		"type": "int",
 		"description": "Additional X offset applied to all Hold Covers.\n调整长按效果的X轴偏移(一般不用调)。",
+		"description_chinese": "调整长按效果的X轴偏移(一般不用调)。",
+		"description_english": "Additional X offset applied to all Hold Covers.",
 		"value": 0,
 		"min": -500,
 		"max": 500,
@@ -335,6 +395,8 @@
 		"format": "    %v",
 		"type": "int",
 		"description": "Additional Y offset applied to all Hold Covers.\n调整长按效果的Y轴偏移(一般不用调)。",
+		"description_chinese": "调整长按效果的Y轴偏移(一般不用调)。",
+		"description_english": "Additional Y offset applied to all Hold Covers.",
 		"value": 0,
 		"min": -500,
 		"max": 500,
@@ -357,6 +419,8 @@
 		"format": "   %v",
 		"type": "string",
 		"description": "Configure Ghost Tapping behavior.\n设置空敲判定行为。",
+		"description_chinese": "设置空敲判定行为。",
+		"description_english": "Configure Ghost Tapping behavior.",
 		"value": "Engine",
 		"options": [
 			"Engine",
@@ -370,6 +434,8 @@
 		"format": "   %v",
 		"type": "int",
 		"description": "Maximum number of Ghost Taps allowed within one second before punishment begins.\n调整每秒允许的最大空敲次数，超过后每多按一次就会算作Miss。",
+		"description_chinese": "调整每秒允许的最大空敲次数，超过后每多按一次就会算作Miss。",
+		"description_english": "Maximum number of Ghost Taps allowed within one second before punishment begins.",
 		"value": 8,
 		"min": 0,
 		"max": 50,
@@ -381,6 +447,8 @@
 		"name": "Enable Ghost Tap Color",
 		"type": "bool",
 		"description": "Enable the Ghost Tap warning color effect on the player strums.\n开启后随着空敲次数越来越多箭头会逐渐红温。",
+		"description_chinese": "开启后随着空敲次数越来越多箭头会逐渐红温。",
+		"description_english": "Enable the Ghost Tap warning color effect on the player strums.",
 		"value": true
 	},
 	{
@@ -388,6 +456,8 @@
 		"name": "Show Ghost Tap Count",
 		"type": "bool",
 		"description": "Show the current Ghost Tap count on the HUD.\n在屏幕下方显示空敲速度",
+		"description_chinese": "在屏幕下方显示空敲速度",
+		"description_english": "Show the current Ghost Tap count on the HUD.",
 		"value": false
 	},
 	{
@@ -405,6 +475,8 @@
 		"name": "Disable Botplay",
 		"type": "bool",
 		"description": "If enabled, Botplay will be COMPLETELY disabled.\n如果开启Botplay会被*完全禁用*防止开挂。",
+		"description_chinese": "如果开启Botplay会被*完全禁用*防止开挂。",
+		"description_english": "If enabled, Botplay will be COMPLETELY disabled.",
 		"value": false
 	},
 	{
@@ -413,6 +485,8 @@
 		"format": "   %v",
 		"type": "int",
 		"description": "If the number of misses exceeds this value, you will immediately fail (in all songs). Set it to -1 to disable.\n设置所有歌曲的最大Miss限制，超过就死。",
+		"description_chinese": "设置所有歌曲的最大Miss限制，超过就死。",
+		"description_english": "If the number of misses exceeds this value, you will immediately fail (in all songs). Set it to -1 to disable.",
 		"value": -1,
 		"min": -1,
 		"max": 50,
@@ -424,6 +498,8 @@
 		"format": "  %v",
 		"type": "string",
 		"description": "Set the score text color. Disable to allow other mods to modify it.\n(Have 28 Colors!)\n设置分数文字颜色，设\"Disable\"允许其他模组修改。(有28种颜色)",
+		"description_chinese": "设置分数文字颜色，设\"Disable\"允许其他模组修改。(有28种颜色)",
+		"description_english": "Set the score text color. Disable to allow other mods to modify it.\n(Have 28 Colors!)",
 		"value": "Disable",
 		"options": [
 			"Disable", "Follow Rank", "Follow Player", "Follow Op.", "Rainbow", "Custom", "White", "Black",
@@ -438,6 +514,8 @@
 		"name": "Bottom HUD Background",
 		"type": "bool",
 		"description": "Enable or disable the bottom HUD background\n在血条和分数文字后面加背景",
+		"description_chinese": "在血条和分数文字后面加背景",
+		"description_english": "Enable or disable the bottom HUD background",
 		"value": true
 	},
 	{
@@ -445,6 +523,8 @@
 		"name": "   HUD Background Alpha :",
 		"type": "percent",
 		"description": "Controls the bottom HUD background opacity\n控制背景的透明度",
+		"description_chinese": "控制背景的透明度",
+		"description_english": "Controls the bottom HUD background opacity",
 		"value": 0.5,
 		"min": 0,
 		"format":"  %v%",
@@ -458,6 +538,8 @@
 		"format": "   %v",
 		"type": "string",
 		"description": "If enabled, will hide all notes during gameplay.\n开启后隐藏音符实现盲打，搭配OneNote食用更佳。",
+		"description_chinese": "开启后隐藏音符实现盲打，搭配OneNote食用更佳。",
+		"description_english": "If enabled, will hide all notes during gameplay.",
 		"value": "Disable",
 		"options": [
 			"Disable",
@@ -470,6 +552,8 @@
 		"name": "One Note(Beta)",
 		"type": "bool",
 		"description": "Merge the four player note lanes into one lane. Any direction key can hit notes, simultaneous notes are merged into one, and Sustain Notes are automatically completed.\n开启后可以玩到冰与火之舞，用一个键玩FNF。",
+		"description_chinese": "开启后可以玩到冰与火之舞，用一个键玩FNF。",
+		"description_english": "Merge the four player note lanes into one lane. Any direction key can hit notes, simultaneous notes are merged into one, and Sustain Notes are automatically completed.",
 		"value": false
 	},
 	{
@@ -477,6 +561,8 @@
 		"save": "characterGhostTrail",
 		"type": "bool",
 		"description": "Enable character afterimage effect.\n打开之后双押时角色会留下残影。",
+		"description_chinese": "打开之后双押时角色会留下残影。",
+		"description_english": "Enable character afterimage effect.",
 		"value": false
 	},
 	{
@@ -484,6 +570,8 @@
 		"name": "FC/AP Indicator",
 		"type": "bool",
 		"description": "Changes the player's strum line color based on FC/AP status.\n当100%准确率或全连时更改判定线的颜色。",
+		"description_chinese": "当100%准确率或全连时更改判定线的颜色。",
+		"description_english": "Changes the player's strum line color based on FC/AP status.",
 		"value": true
 	},
 	{
@@ -491,6 +579,8 @@
 		"name": "Better Rank",
 		"type": "bool",
 		"description": "Enable better final rating.\n打开后获得更好的评级。",
+		"description_chinese": "打开后获得更好的评级。",
+		"description_english": "Enable better final rating.",
 		"value": true
 	},
 	{
@@ -498,6 +588,8 @@
 		"name": "Better BF/GF Style",
 		"type": "bool",
 		"description": "When enabled, replaces BF and GF with improved sprites. If any issues occur, press 9 before the song starts to temporarily disable this feature. (Spritesheets are from the mod \"Vs Impostor Legacy\".)\n开启后，将 BF 和 GF 替换为改良版精灵图。如果出现问题，请在歌曲开始前按 9 暂时禁用此功能。（精灵图素材来自模组\"Vs Impostor Legacy\"。）",
+		"description_chinese": "开启后，将 BF 和 GF 替换为改良版精灵图。如果出现问题，请在歌曲开始前按 9 暂时禁用此功能。（精灵图素材来自模组\"Vs Impostor Legacy\"。）",
+		"description_english": "When enabled, replaces BF and GF with improved sprites. If any issues occur, press 9 before the song starts to temporarily disable this feature. (Spritesheets are from the mod \"Vs Impostor Legacy\".)",
 		"value": false
 	},
 	{
@@ -505,6 +597,8 @@
 		"name": "More WindowTitle Info",
 		"type": "bool",
 		"description": "Display additional information in the game window title.\n开启显示更详细的窗口标题信息",
+		"description_chinese": "开启显示更详细的窗口标题信息",
+		"description_english": "Display additional information in the game window title.",
 		"value": false
 	},
 	{
@@ -523,6 +617,8 @@
 		"format": "  %v",
 		"type": "float",
 		"description": "Set OneNote arrow position. 0 = Left, 0.5 = Center, 1 = Right.\n设置OneNote的判定线位置。\n0 = 左边，0.5 = 中间，1 = 右边",
+		"description_chinese": "设置OneNote的判定线位置。\n0 = 左边，0.5 = 中间，1 = 右边",
+		"description_english": "Set OneNote arrow position. 0 = Left, 0.5 = Center, 1 = Right.",
 		"value": 0.5,
 		"decimals": 2,
 		"min": 0,
@@ -536,6 +632,8 @@
 		"type": "float",
 		"format": "   %vx",
 		"description": "Adjust the color transition speed multiplier.\n(only takes effect when the score text color is set to \"Rainbow\").\n设置分数文字彩虹变化速度",
+		"description_chinese": "设置分数文字彩虹变化速度",
+		"description_english": "Adjust the color transition speed multiplier.\n(only takes effect when the score text color is set to \"Rainbow\").",
 		"value": 1,
 		"decimals": 1,
 		"min": 0.1,
@@ -548,6 +646,8 @@
 		"name": "   Custom Score Text Color(RGB)",
 		"type": "string",
 		"description": "Set the RGB value of a custom score color.\n(only takes effect when the score text color is set to \"Custom\").\n自定义分数文字RGB颜色。",
+		"description_chinese": "自定义分数文字RGB颜色。",
+		"description_english": "Set the RGB value of a custom score color.\n(only takes effect when the score text color is set to \"Custom\").",
 		"value": " ",
 		"options": [
 			" "
@@ -559,6 +659,8 @@
 		"format": "      %v",
 		"type": "int",
 		"description": "Set the R value of a custom score RGB color.\n设置自定义分数RGB颜色的R值。",
+		"description_chinese": "设置自定义分数RGB颜色的R值。",
+		"description_english": "Set the R value of a custom score RGB color.",
 		"value": 0,
 		"decimals": 1,
 		"min": 0,
@@ -571,6 +673,8 @@
 		"format": "      %v",
 		"type": "int",
 		"description": "Set the G value of a custom score RGB color.\n设置自定义分数RGB颜色的G值。",
+		"description_chinese": "设置自定义分数RGB颜色的G值。",
+		"description_english": "Set the G value of a custom score RGB color.",
 		"value": 0,
 		"decimals": 1,
 		"min": 0,
@@ -583,6 +687,8 @@
 		"format": "      %v",
 		"type": "int",
 		"description": "Set the B value of a custom score RGB color.\n设置自定义分数RGB颜色的B值。",
+		"description_chinese": "设置自定义分数RGB颜色的B值。",
+		"description_english": "Set the B value of a custom score RGB color.",
 		"value": 0,
 		"decimals": 1,
 		"min": 0,
@@ -594,6 +700,8 @@
 		"name": "Advanced Debug Mode",
 		"type": "bool",
 		"description": "Enable Advanced Debug Mode.\n开启高级调试模式。",
+		"description_chinese": "开启高级调试模式。",
+		"description_english": "Enable Advanced Debug Mode.",
 		"value": false
 	},
 	{
@@ -601,6 +709,8 @@
 		"name": "Disable Engine Version Check",
 		"type": "bool",
 		"description": "If enabled, the script will no longer check whether the runtime environment is NovaFlare Engine. Under normal circumstances, \n*DO NOT* enable this option.\n如果启用将不再检查运行环境是否为NF引擎。在正常情况下，*请勿*开启此选项。",
+		"description_chinese": "如果启用将不再检查运行环境是否为NF引擎。在正常情况下，*请勿*开启此选项。",
+		"description_english": "If enabled, the script will no longer check whether the runtime environment is NovaFlare Engine. Under normal circumstances, \n*DO NOT* enable this option.",
 		"value": false
 	},
 	{
@@ -608,6 +718,8 @@
 		"name": "Hide All DebugPrints",
 		"type": "bool",
 		"description": "When enabled, all Debug prints will be hidden.\n开启后隐藏左上角的所有输出（不分敌我）。",
+		"description_chinese": "开启后隐藏左上角的所有输出（不分敌我）。",
+		"description_english": "When enabled, all Debug prints will be hidden.",
 		"value": false
 	},
 	{
@@ -616,6 +728,8 @@
 		"format": "  %v",
 		"type": "string",
 		"description": "Holding it for 3 seconds on any screen will immediately soft-restart the game. If you don't need it, be sure not to set it!(Don't use it in Playstate!)\n在任何界面按住3秒会立即软重启游戏，用不到千万不要设！\n(不要在Playstate里用！不然你会后悔的！)",
+		"description_chinese": "在任何界面按住3秒会立即软重启游戏，用不到千万不要设！\n(不要在Playstate里用！不然你会后悔的！)",
+		"description_english": "Holding it for 3 seconds on any screen will immediately soft-restart the game. If you don't need it, be sure not to set it!(Don't use it in Playstate!)",
 		"value": "Disable",
 		"options": [
 			"Disable", "A", "B", "C", "D", "E", "F", "G",
@@ -637,6 +751,8 @@
 		"name": "Widescreen mode",
 		"type": "bool",
 		"description": "When enabled, the visible game area automatically expands horizontally according to the window height without stretching the game. Restart required after changing.\n启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后需要重启游戏。",
+		"description_chinese": "启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后需要重启游戏。",
+		"description_english": "When enabled, the visible game area automatically expands horizontally according to the window height without stretching the game. Restart required after changing.",
 		"value": false
 	},
 	{
@@ -644,6 +760,8 @@
 		"name": "Disable Easter Eggs",
 		"type": "bool",
 		"description": "If enabled, Toolbox's Easter Eggs won't show.\n开启后将不显示工具箱彩蛋。",
+		"description_chinese": "开启后将不显示工具箱彩蛋。",
+		"description_english": "If enabled, Toolbox's Easter Eggs won't show.",
 		"value": false
 	},
 	{
@@ -651,6 +769,8 @@
 		"name": "Disable Toolbox Version Check",
 		"type": "bool",
 		"description": "Disable automatic version checks and update notifications.\n关闭自动版本检查和更新提示。",
+		"description_chinese": "关闭自动版本检查和更新提示。",
+		"description_english": "Disable automatic version checks and update notifications.",
 		"value": false
 	},
 	{
@@ -658,6 +778,8 @@
 		"name": "Mouse Position",
 		"type": "bool",
 		"description": "If enabled, the current mouse coordinates will be displayed next to the cursor.\n开启后，会在鼠标指针旁边显示当前鼠标坐标。",
+		"description_chinese": "开启后，会在鼠标指针旁边显示当前鼠标坐标。",
+		"description_english": "If enabled, the current mouse coordinates will be displayed next to the cursor.",
 		"value": false
 	},
 	{
@@ -665,6 +787,26 @@
 		"name": "Mouse Cursor Fix",
 		"type": "bool",
 		"description": "If enabled, the mouse cursor will be kept above other game elements.\n开启后，会修复鼠标指针被其他游戏元素遮挡的问题。",
+		"description_chinese": "开启后，会修复鼠标指针被其他游戏元素遮挡的问题。",
+		"description_english": "If enabled, the mouse cursor will be kept above other game elements.",
+		"value": false
+	},
+	{
+		"save": "startSettingServerOnStart",
+		"name": "Start WebHelper On Starting",
+		"type": "bool",
+		"description": "Automatically start the settings web server when the game starts.\n在引擎启动时自动启动网页设置服务器而不是手动启动。",
+		"description_chinese": "在引擎启动时自动启动网页设置服务器而不是手动启动。",
+		"description_english": "Automatically start the settings web server when the game starts.",
+		"value": false
+	},
+	{
+		"save": "allowLan",
+		"name": "Allow Lan View WebHelper",
+		"type": "bool",
+		"description": "Allow other devices on the local network to access the WebHelper settings page.\n允许局域网内的其他设备访问网页设置页面。",
+		"description_chinese": "允许局域网内的其他设备访问网页设置页面。",
+		"description_english": "Allow other devices on the local network to access the WebHelper settings page.",
 		"value": false
 	},
 	{
@@ -672,16 +814,8 @@
 		"name": "MuseDash",
 		"type": "bool",
 		"description": "Muse Dash???",
+		"description_chinese": "Muse Dash???",
+		"description_english": "Muse Dash???",
 		"value": false
-	},
-	{
-		"save": "formatVer",
-		"name": ":)",
-		"type": "string",
-		"description": "NFE Version This Settings Format Is Designed For/当前设置项格式对应的NFE版本:\nNovaFlare Engine 1.2.1-Hotfix2",
-		"value": " ",
-		"options": [
-			" "
-		]
 	}
 ]

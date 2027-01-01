@@ -52,6 +52,7 @@ local function readDisableNoteRGB()
         or value == 1
         or value == 'true'
 		or getModSetting('disableSplashRGB') == true
+        or getPropertyFromClass('backend.ClientPrefs', 'data.shaders') ~= true
 end
 
 local function colorToRGB(color)
@@ -102,7 +103,7 @@ local function applyArrowRGBShader(name, direction)
     end)
 
     if not success then
-        debugPrint('Note Splash Shader Error: ' .. tostring(err))
+        debugPrint("[Unsent's Toolbox] Note Splash Shader Error: " .. tostring(err), 'red')
         return false
     end
 
@@ -218,7 +219,7 @@ function onCreate()
     end
 
 	runHaxeCode([[
-		trace("Note Splash: " + (]] ..
+		trace("[Unsent's Toolbox] Note Splash: " + (]] ..
 		(disableNoteRGB and 'true' or 'false') ..
 		[[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
 	]])

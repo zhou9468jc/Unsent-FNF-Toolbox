@@ -3,3 +3,6 @@ __wiki
 __wili/*
 .vscode
 .luarc.json
+.utb_webhelper_status.json
+.utb_webhelper_request.json
+web_server_error.log

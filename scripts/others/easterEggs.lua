@@ -49,7 +49,7 @@ local languages = safeReadJson("data/language.json") or {
 local language = getModSetting("language")
 
 if language == nil then
-    local text = "[Unsent's ToolBox] Error : "
+    local text = "[Unsent's Toolbox] Error : "
         .. ((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
 
     if getModSetting("hideDevError") ~= true then

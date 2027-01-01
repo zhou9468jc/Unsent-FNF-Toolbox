@@ -90,7 +90,7 @@ local language = getModSetting("language")
 
 if language == nil then
 	local text =
-		"[Unsent's ToolBox] Error : "
+		"[Unsent's Toolbox] Error : "
 		..((languages["###GloBal_Language"] or {}).Language_ReadError or "Language_ReadError")
 	if getModSetting("hideDevError") ~= true then
 		debugPrint(text,"red")
@@ -164,7 +164,7 @@ local function getSetting(key, default)
 
 	if getModSetting("hideDevError") ~= true then
 		debugPrint(
-			"[Unsent's ToolBox] " ..
+			"[Unsent's Toolbox] " ..
 			getLang(false, "ModSetting_ReadError", key, default),
 			"red"
 		)
@@ -201,6 +201,7 @@ local softPauseTimeout = 3
 local playbackRateValue = 1
 local scrollSpeedValue = 1
 local defaultScrollSpeed = 1
+local songDefaultScrollSpeed = 1
 local speedInitialized = false
 
 local disableBotplay = false
@@ -1540,7 +1541,7 @@ function onUpdate(elapsed)
 
         else
 
-			haxeTrace("[Unsent Toolbox] "..getLang(false,"Toolbox_Print_OFF"))
+			haxeTrace("[Unsent's Toolbox] "..getLang(false,"Toolbox_Print_OFF"))
 
         end
 
@@ -1680,5 +1681,10 @@ end
 function onEndSong()
 	if getAchievementScore("press100") < shortcutUse then
 		setAchievementScore("press100",shortcutUse)
+	end
+end
+function onEvent(n, v1, v2)
+	if n == "Change Scroll Speed" and v1 ~= nil then
+		defaultScrollSpeed = tonumber(v1) * songDefaultScrollSpeed
 	end
 end

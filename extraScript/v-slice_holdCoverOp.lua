@@ -42,7 +42,7 @@ local arrowShaderInitialized = false
 local function readDisableNoteRGB()
     local value = getPropertyFromClass('states.PlayState', 'SONG.disableNoteRGB')
 
-    if value == true or value == 1 or value == 'true' or getModSetting('disableCoverRGB') == true then
+    if value == true or value == 1 or value == 'true' or getModSetting('disableCoverRGB') == true or getPropertyFromClass('backend.ClientPrefs', 'data.shaders') ~= true then
         return true
     end
 
@@ -97,7 +97,7 @@ local function applyArrowRGBShader(tag, direction)
     end)
 
     if not success then
-        debugPrint('Opponent Hold Cover Shader Error: ' .. tostring(err))
+        debugPrint("[Unsent's Toolbox] Opponent Hold Cover Shader Error: " .. tostring(err), 'red')
         return false
     end
 
@@ -282,7 +282,7 @@ function onCreatePost()
     disableNoteRGB = readDisableNoteRGB()
 
 	runHaxeCode([[
-		trace("Hold Cover (Opponent): " + (]] ..
+		trace("[Unsent's Toolbox] Hold Cover (Opponent): " + (]] ..
 		(disableNoteRGB and 'true' or 'false') ..
 		[[ ? "Legacy Assets" : "Shared RGB Shader Atlas"));
 	]])

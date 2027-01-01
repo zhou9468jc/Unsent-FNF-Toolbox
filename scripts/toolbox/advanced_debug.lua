@@ -51,7 +51,7 @@ local language = getModSetting("language")
 
 if language == nil then
 	local text =
-		"[Unsent's ToolBox] Error : "..(languages["###GloBal_Language"] or {})["Language_ReadError"]
+		"[Unsent's Toolbox] Error : "..(languages["###GloBal_Language"] or {})["Language_ReadError"]
 		or "Language_ReadError"
 	debugPrint(text,"red")
 	local message = tostring(text)
@@ -128,7 +128,7 @@ local function advGetSetting(isGlobal,key, default)
 	end
 
 	debugPrint(
-		"[Unsent's ToolBox] " ..
+		"[Unsent's Toolbox] " ..
 		getLang(false, "ModSetting_ReadError", key, default),
 		"red"
 	)
@@ -200,7 +200,7 @@ function unsentAdvancedDebugLog(message)
     end
 
     local text =
-        "[Unsent's toolbox][Advanced Debug] "
+        "[Unsent's Toolbox][Advanced Debug] "
         .. tostring(message or "")
 
     if debugPrint then
