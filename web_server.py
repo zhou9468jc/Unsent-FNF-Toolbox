@@ -40,8 +40,7 @@ HTML = r"""<!doctype html>
 <title>UTB Mod Settings</title>
 <style>
 :root{
- font-family:"Segoe UI","Microsoft YaHei",sans-serif;
- color-scheme:dark;
+ font-family:"Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark;
  --bg:#0d111b;--bg-glow1:#23365355;--bg-glow2:#27314b44;
  --panel:#171e2c;--panel2:#1d2636;--border:#2b374b;
  --text:#e8edf7;--muted:#8997ad;--blue:#6598ef;--blue2:#477bd2;
@@ -57,7 +56,7 @@ HTML = r"""<!doctype html>
 :root[data-theme="light"]{
  color-scheme:light;
  --bg:#edf1f7;--bg-glow1:#d8e6fa99;--bg-glow2:#e5ddf599;
- --panel:#ffffff;--panel2:#f5f7fb;--border:#d8dfeb;
+ --panel:#fff;--panel2:#f5f7fb;--border:#d8dfeb;
  --text:#202b3c;--muted:#68778d;--blue:#3979d8;--blue2:#2868c5;
  --input:#fff;--input-border:#cbd5e3;
  --button-secondary:#e8edf5;--button-secondary-border:#cbd5e3;
@@ -94,7 +93,6 @@ input,select{
 }
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6598ef22}
 input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
-input[type=checkbox]{width:19px;height:19px;accent-color:var(--blue);cursor:pointer}
 header{padding:25px 30px 18px;max-width:1500px;margin:auto}
 .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .header-title{display:flex;align-items:center;gap:13px;min-width:0}
@@ -133,6 +131,36 @@ h1{font-size:23px;margin:0}
 .desc{color:var(--muted);font-size:11px;line-height:1.55;margin-top:5px;white-space:pre-line}
 .control{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;flex-wrap:wrap}
 .control input:not([type=checkbox]),.control select{flex:1}
+
+/* Toggle 开关 */
+.toggle{position:relative;display:inline-flex;width:46px;height:25px;flex-shrink:0}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle-track{
+ position:absolute;inset:0;border-radius:20px;background:var(--button-secondary);
+ border:1px solid var(--input-border);cursor:pointer;transition:background .2s,border-color .2s;
+}
+.toggle-track:before{
+ content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;
+ border-radius:50%;background:var(--muted);transition:transform .2s,background .2s;
+ box-shadow:0 1px 3px #0003;
+}
+.toggle input:checked+.toggle-track{background:var(--blue2);border-color:var(--blue)}
+.toggle input:checked+.toggle-track:before{transform:translateX(21px);background:#fff}
+.toggle input:focus-visible+.toggle-track{outline:3px solid #6598ef55;outline-offset:3px}
+.toggle input:disabled+.toggle-track{opacity:.5;cursor:not-allowed}
+
+/* 数值输入框与滑块 */
+.number-control{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
+.number-control .value-input{width:100px;flex:0 0 100px}
+.number-control input[type=range]{
+ flex:1;min-width:65px;width:auto;height:6px;padding:0;border:0;
+ border-radius:10px;background:var(--button-secondary);accent-color:var(--blue);
+ cursor:pointer;box-shadow:none;
+}
+.number-control input[type=range]:focus{box-shadow:0 0 0 3px #6598ef22}
+.number-control input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+.number-unit{font-size:12px;color:var(--muted);min-width:13px}
+
 .sidebar{position:sticky;top:16px;display:flex;flex-direction:column;gap:13px}
 .side-card{
  background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--border);
@@ -181,13 +209,14 @@ h1{font-size:23px;margin:0}
  .section{padding:14px}
  .setting{grid-template-columns:minmax(0,1fr);gap:10px}
  .control{justify-content:flex-start}
- .control input:not([type=checkbox]),.control select{flex:1}
 }
 @media(max-width:390px){
  .control{gap:5px}
  .control button{flex:1}
  .action-list button{font-size:11px}
  #themeToggle{padding:7px 8px}
+ .number-control{gap:6px}
+ .number-control .value-input{width:75px;flex-basis:75px}
 }
 </style>
 </head>
@@ -292,9 +321,7 @@ const fallbackWords={
 };
 
 function tr(k){
- const key=translationKeys[k];
- const current=languages[lang];
- const english=languages.English;
+ const key=translationKeys[k],current=languages[lang],english=languages.English;
  if(key&&current&&current[key]!==undefined)return String(current[key]);
  if(key&&english&&english[key]!==undefined)return String(english[key]);
  return fallbackWords[k]??k;
@@ -322,6 +349,7 @@ function applyTheme(){
  $("themeIcon").textContent=themeMode==="system"?"◐":dark?"☾":"☀";
  $("themeText").textContent=tr(themeMode==="system"?"themeSystem":dark?"themeDark":"themeLight");
  $("themeToggle").title=tr(themeMode==="system"?"themeSystemStatus":dark?"themeDarkStatus":"themeLightStatus");
+ $("themeToggle").setAttribute("aria-label",tr("themeTitle"));
 }
 function cycleTheme(){
  themeMode=themeMode==="system"?"dark":themeMode==="dark"?"light":"system";
@@ -342,9 +370,18 @@ function showOutput(message,type){
   window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});
  }
 }
+
+/* percent 的网页数值是 0～100，游戏存档仍是 0～1 */
+function toDisplayValue(item,value){
+ return String(item.type||"").toLowerCase()==="percent"?Number(value)*100:value;
+}
+function toStoredValue(item,value){
+ return String(item.type||"").toLowerCase()==="percent"?Number(value)/100:value;
+}
+
 function getValue(item,row){
- const control=row.querySelector("input,select");
  const type=String(item.type||"string").toLowerCase();
+ const control=row.querySelector(".value-input,select,input[type=checkbox]");
  let value=type==="bool"?control.checked:control.value;
  if(["int","integer"].includes(type)){
   value=Number(value);
@@ -352,19 +389,53 @@ function getValue(item,row){
  }else if(["float","percent","number"].includes(type)){
   value=Number(value);
   if(!Number.isFinite(value))throw new Error(tr("invalidNumber")+item.save);
+  if(type==="percent")value/=100;
  }
  return value;
 }
+
 function makeControl(item,value){
  const type=String(item.type||"string").toLowerCase();
  const id="v_"+item.save;
- if(type==="bool")return `<input id="${esc(id)}" type="checkbox" ${value?"checked":""}>`;
+
+ if(type==="bool"){
+  return `<label class="toggle">
+   <input id="${esc(id)}" type="checkbox" ${value?"checked":""}>
+   <span class="toggle-track"></span>
+  </label>`;
+ }
+
  if(Array.isArray(item.options)&&item.options.length&&!(item.options.length===1&&item.options[0]===" ")){
   return `<select id="${esc(id)}">${item.options.map(v=>`<option value="${esc(v)}" ${String(v)===String(value)?"selected":""}>${esc(v)}</option>`).join("")}</select>`;
  }
+
  const numeric=["int","integer","float","percent","number"].includes(type);
- return `<input id="${esc(id)}" type="${numeric?"number":"text"}" value="${esc(value??"")}" ${item.min!==undefined?`min="${esc(item.min)}"`:""} ${item.max!==undefined?`max="${esc(item.max)}"`:""} ${item.step!==undefined?`step="${esc(item.step)}"`:""}>`;
+ if(!numeric)return `<input id="${esc(id)}" class="value-input" type="text" value="${esc(value??"")}">`;
+
+ const percent=type==="percent";
+ const scale=percent?100:1;
+ const min=item.min!==undefined?Number(item.min)*scale:0;
+ const max=item.max!==undefined?Number(item.max)*scale:(percent?100:100);
+ const step=item.step!==undefined?Number(item.step)*scale:(["int","integer"].includes(type)?1:percent?1:0.01);
+ const current=Number(value??0)*scale;
+ const validRange=Number.isFinite(min)&&Number.isFinite(max)&&max>min;
+ const validStep=Number.isFinite(step)&&step>0?step:1;
+ const slider=validRange?`
+  <input class="range-input" type="range"
+   min="${esc(min)}" max="${esc(max)}" step="${esc(validStep)}"
+   value="${esc(Math.min(max,Math.max(min,current)))}"
+   aria-label="${esc(item.name||item.save)}">`:"";
+
+ return `<div class="number-control">
+  <input id="${esc(id)}" class="value-input" type="number"
+   value="${esc(current)}"
+   ${validRange?`min="${esc(min)}" max="${esc(max)}"`:""}
+   step="${esc(validStep)}">
+  ${slider}
+  ${percent?'<span class="number-unit">%</span>':""}
+ </div>`;
 }
+
 function findRow(key){
  return [...document.querySelectorAll(".setting")].find(r=>{
   const c=r.querySelector("input,select");
@@ -377,8 +448,7 @@ function updateRow(item,row){
  row.classList.toggle("modified",modified);
  row.querySelector(".undo-one").disabled=busy||!modified;
  row.querySelector(".default-one").disabled=busy||!has(defaults,key);
- const control=row.querySelector("input,select");
- if(control)control.disabled=busy;
+ row.querySelectorAll("input,select").forEach(control=>control.disabled=busy);
 }
 function updateUnsaved(){
  const count=Object.keys(pending).length;
@@ -404,9 +474,17 @@ function markChanged(item,row){
  }catch(e){showOutput(e.message,"error")}
 }
 function setControlValue(row,value){
- const control=row.querySelector("input,select");
- if(control.type==="checkbox")control.checked=!!value;
- else control.value=value??"";
+ const control=row.querySelector(".value-input,select,input[type=checkbox]");
+ if(!control)return;
+ if(control.type==="checkbox"){
+  control.checked=!!value;
+  return;
+ }
+ const item=entries.find(x=>"v_"+x.save===control.id);
+ const display=item?toDisplayValue(item,value):value;
+ control.value=display??"";
+ const slider=row.querySelector(".range-input");
+ if(slider)slider.value=display??0;
 }
 function undoOne(item,row){
  const key=String(item.save);
@@ -436,6 +514,7 @@ function render(data){
  if(!languages.English||typeof languages.English!=="object")
   throw new Error("language.json is missing English");
 
+ document.documentElement.lang=lang==="Chinese"?"zh-CN":"en";
  original=clone(data.values||{});
  defaults={};pending={};
 
@@ -489,9 +568,26 @@ function render(data){
    `<button type="button" class="secondary small undo-one" disabled>${esc(tr("undo"))}</button>`+
    `<button type="button" class="danger small default-one" ${has(defaults,key)?"":"disabled"}>${esc(tr("default"))}</button></div>`;
   section.appendChild(row);
-  const control=row.querySelector("input,select");
-  control.addEventListener("input",()=>markChanged(item,row));
+
+  const control=row.querySelector(".value-input,select,input[type=checkbox]");
+  const slider=row.querySelector(".range-input");
+
+  control.addEventListener("input",()=>{
+   if(slider)slider.value=control.value;
+   markChanged(item,row);
+  });
   control.addEventListener("change",()=>markChanged(item,row));
+
+  if(slider){
+   slider.addEventListener("input",()=>{
+    control.value=slider.value;
+    markChanged(item,row);
+   });
+   slider.addEventListener("change",()=>{
+    control.value=slider.value;
+    markChanged(item,row);
+   });
+  }
   row.querySelector(".undo-one").addEventListener("click",()=>undoOne(item,row));
   row.querySelector(".default-one").addEventListener("click",()=>defaultOne(item,row));
  }
