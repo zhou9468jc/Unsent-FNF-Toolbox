@@ -11,6 +11,7 @@ import tempfile
 from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+allow_monitor = False
 HOST = "127.0.0.1"
 PORT = 49152
 BIND_HOST = HOST
@@ -1130,12 +1131,13 @@ def main():
         print("[UTB HTTP] URL: " + url, flush=True)
 
     write_status("running")
-    threading.Thread(
-        target=monitor_parent_process,
-        args=(server, PARENT_PID),
-        name="UTB-Parent-Monitor",
-        daemon=True
-    ).start()
+    if allow_monitor:
+        threading.Thread(
+            target=monitor_parent_process,
+            args=(server, PARENT_PID),
+            name="UTB-Parent-Monitor",
+            daemon=True
+        ).start()
 
     try:
         server.serve_forever()

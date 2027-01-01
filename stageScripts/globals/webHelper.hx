@@ -100,11 +100,7 @@ function getUTBModSettings():Dynamic {
     try {
         var allSettings = Reflect.field(FlxG.save.data, "modSettings");
         if (allSettings == null) return null;
-
-        var folder = Mods.currentModDirectory;
-        if (folder == null || folder.length == 0) return null;
-
-        return allSettings.get(folder);
+        return allSettings.get("Unsent's toolbox NF Ver");
     } catch (e:Dynamic) {
         trace("[UTB WebHelper] Settings lookup error: " + Std.string(e));
         return null;
