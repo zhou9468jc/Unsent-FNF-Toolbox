@@ -1,4 +1,3 @@
-
 -- ============================================================
 -- Unsent's Directional Ghost Tap
 -- NovaFlare Engine 1.2.x
@@ -10,6 +9,8 @@ local missSound = true
 local originalSetting = nil
 local hitNormalNote = false
 local currentKey = -1
+local pendingKey = -1
+local pendingCheck = false
 
 local missAnimations = {
     'singLEFTmiss',
@@ -73,7 +74,29 @@ function onKeyPress(key)
         return
     end
 
+    pendingKey = key
+    pendingCheck = true
+    currentKey = -1
+end
+
+-- ============================================================
+-- Delayed judgment
+-- ============================================================
+
+function onUpdatePost(elapsed)
+    if not pendingCheck then
+        currentKey = -1
+        hitNormalNote = false
+        return
+    end
+
+    local key = pendingKey
+
+    pendingCheck = false
+    pendingKey = -1
+
     if hitNormalNote then
+        hitNormalNote = false
         currentKey = -1
         return
     end
@@ -109,20 +132,10 @@ function onKeyPress(key)
         end
     end
 
-    -- Normal ghost tap OR ghost tap during an active sustain.
     if not currentHasNote and (otherHasNote or sustainActive) then
         punish(key)
     end
 
-    currentKey = -1
-    hitNormalNote = false
-end
-
--- ============================================================
--- Cleanup
--- ============================================================
-
-function onUpdatePost(elapsed)
     currentKey = -1
     hitNormalNote = false
 end

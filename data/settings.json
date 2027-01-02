@@ -4,6 +4,8 @@
 		"name": "-[Unsent's Toolbox] Settings-",
 		"type": "string",
 		"description": "67676767676767676767",
+		"description_chinese": "67676767676767676767",
+		"description_english": "67676767676767676767",
 		"value": " ",
 		"options": [" "]
 	},
@@ -12,7 +14,7 @@
 		"name": "Output Language",
 		"type": "string",
 		"description": "Set ToolBox output language...\n设置工具箱输出语言...",
-		"description_chinese": "设置工具箱输出语言...",
+		"description_chinese": "设置工具箱输出语言...\n冷知识 Chinese = 中文",
 		"description_english": "Set ToolBox output language...",
 		"value": "English",
 		"options": ["English","Chinese"]
@@ -22,6 +24,8 @@
 		"name": "--Debug ToolBox Settings--",
 		"type": "string",
 		"description": "Set your debug toolbox settings...\n工具箱设置...",
+		"description_chinese": "工具箱设置...",
+		"description_english": "Set your debug toolbox settings...",
 		"value": " ",
 		"options": [
 			" "
@@ -134,6 +138,8 @@
 		"name": "--Taunt Settings--",
 		"type": "string",
 		"description": "Can taunt opponent...\n可以嘲笑对面这个老牧师的。",
+		"description_chinese": "可以嘲笑对面这个老牧师的。",
+		"description_english": "Can taunt opponent...",
 		"value": " ",
 		"options": [
 			" "
@@ -209,10 +215,12 @@
 		"scroll": 0.5
 	},
 	{
-		"save": "titleHealthSmooth",
+		"save": "titleVslice",
 		"name": "-VSlice Style Settings-",
 		"type": "string",
 		"description": "Configure health bar smoothing and V-Slice style settings.\n让你拥有像V-Slice那样的效果。",
+		"description_chinese": "让你拥有像V-Slice那样的效果。",
+		"description_english": "Configure health bar smoothing and V-Slice style settings.",
 		"value": " ",
 		"options": [
 			" "
@@ -233,8 +241,8 @@
 		"format": "  %v",
 		"type": "string",
 		"description": "Configure how the health bar smoothing behaves.\n设置血条缓动的运作模式。\nIL = VS Impostor Legacy",
-		"description_chinese": "设置血条缓动的运作模式。\nIL = VS Impostor Legacy",
-		"description_english": "Configure how the health bar smoothing behaves.",
+		"description_chinese": "设置血条缓动的运作模式。\nIL Mode：VS Impostor Legacy缓动公式\nVSlice：V-Slice缓动公式\nUTB Old Mode：工具箱旧版逻辑，对其他模组兼容性更好。",
+		"description_english": "Configure how the health bar smoothing behaves.\nIL = VS Impostor Legacy",
 		"value": "Auto",
 		"options": [
 			"Auto",
@@ -249,7 +257,7 @@
 		"format": "   %v",
 		"type": "float",
 		"description": "Controls how quickly the displayed health follows the target health.\n调整血条缓动的速度。",
-		"description_chinese": "调整血条缓动的速度。",
+		"description_chinese": "调整血条缓动的速度。（仅限IL Mode和VSlice Mode）",
 		"description_english": "Controls how quickly the displayed health follows the target health.",
 		"value":10,
 		"decimals": 1,
@@ -273,7 +281,7 @@
 		"format": "  %v",
 		"type": "float",
 		"description": "Health reduced by a normal opponent note when Opponent Health Drain is enabled.\n调整对手按一个箭头扣多少血。",
-		"description_chinese": "调整对手按一个箭头扣多少血。",
+		"description_chinese": "调整对手按一个箭头扣多少血。 0.022 ≈ 1.1%血量",
 		"description_english": "Health reduced by a normal opponent note when Opponent Health Drain is enabled.",
 		"value": 0.022,
 		"decimals": 3,
@@ -288,7 +296,7 @@
 		"format": "  %v",
 		"type": "float",
 		"description": "Health reduced by an opponent sustain note when Opponent Health Drain is enabled.\n调整对手长按条每节扣多少血。",
-		"description_chinese": "调整对手长按条每节扣多少血。",
+		"description_chinese": "调整对手长按条每节扣多少血。 0.018 ≈ 0.9%血量",
 		"description_english": "Health reduced by an opponent sustain note when Opponent Health Drain is enabled.",
 		"value": 0.018,
 		"decimals": 3,
@@ -313,6 +321,15 @@
 		"description": "Changes the HUD style to match V-Slice.\n开启后使用V-Slice那样的界面。",
 		"description_chinese": "开启后使用V-Slice那样的界面。",
 		"description_english": "Changes the HUD style to match V-Slice.",
+		"value": false
+	},
+	{
+		"save": "originalHealthBarCore",
+		"name": "V-Slice HUD Effect",
+		"type": "bool",
+		"description": "Enable Some V-Slice features even when the V-Slice HUD is disabled.\n在未开启V-Slice HUD时仍然启用部分V-Slice功能。",
+		"description_chinese": "在未开启V-Slice HUD时仍然启用部分V-Slice功能。",
+		"description_english": "Enable Some V-Slice features even when the V-Slice HUD is disabled.",
 		"value": false
 	},
 	{
@@ -348,7 +365,7 @@
 		"format": "   %v",
 		"type": "float",
 		"description": "Health gained or lost for each sustain note tick.\n调整长按条每节回多少血。",
-		"description_chinese": "调整长按条每节回多少血。",
+		"description_chinese": "调整长按条每节回多少血。 0.02 ≈ 1%血量",
 		"description_english": "Health gained or lost for each sustain note tick.",
 		"value": 0.020,
 		"decimals": 3,
@@ -381,7 +398,7 @@
 		"format": "    %v",
 		"type": "int",
 		"description": "Additional X offset applied to all Hold Covers.\n调整长按效果的X轴偏移(一般不用调)。",
-		"description_chinese": "调整长按效果的X轴偏移(一般不用调)。",
+		"description_chinese": "调整长按效果的X轴偏移(一般不用调)。越大越向左偏。",
 		"description_english": "Additional X offset applied to all Hold Covers.",
 		"value": 0,
 		"min": -500,
@@ -395,7 +412,7 @@
 		"format": "    %v",
 		"type": "int",
 		"description": "Additional Y offset applied to all Hold Covers.\n调整长按效果的Y轴偏移(一般不用调)。",
-		"description_chinese": "调整长按效果的Y轴偏移(一般不用调)。",
+		"description_chinese": "调整长按效果的Y轴偏移(一般不用调)。越大越向下偏。",
 		"description_english": "Additional Y offset applied to all Hold Covers.",
 		"value": 0,
 		"min": -500,
@@ -408,6 +425,8 @@
 		"name": "--Ghost Tap Settings--",
 		"type": "string",
 		"description": "Configure Ghost Tapping behavior and punishment settings.\n设置空敲判定行为和频率限制。",
+		"description_chinese": "设置空敲判定行为和频率限制。",
+		"description_english": "Configure Ghost Tapping behavior and punishment settings.",
 		"value": " ",
 		"options": [
 			" "
@@ -419,7 +438,7 @@
 		"format": "   %v",
 		"type": "string",
 		"description": "Configure Ghost Tapping behavior.\n设置空敲判定行为。",
-		"description_chinese": "设置空敲判定行为。",
+		"description_chinese": "设置空敲判定行为。以下自定义惩罚设置仅限选择UTB Punishment时生效。",
 		"description_english": "Configure Ghost Tapping behavior.",
 		"value": "Engine",
 		"options": [
@@ -465,6 +484,8 @@
 		"name": "--Other Settings--",
 		"type": "string",
 		"description": "Others...\n其他设置...",
+		"description_chinese": "其他设置...",
+		"description_english": "Others...",
 		"value": " ",
 		"options": [
 			" "
@@ -485,7 +506,7 @@
 		"format": "   %v",
 		"type": "int",
 		"description": "If the number of misses exceeds this value, you will immediately fail (in all songs). Set it to -1 to disable.\n设置所有歌曲的最大Miss限制，超过就死。",
-		"description_chinese": "设置所有歌曲的最大Miss限制，超过就死。",
+		"description_chinese": "设置所有歌曲的最大Miss限制，超过就死。设 -1 关闭。",
 		"description_english": "If the number of misses exceeds this value, you will immediately fail (in all songs). Set it to -1 to disable.",
 		"value": -1,
 		"min": -1,
@@ -606,6 +627,8 @@
 		"name": "/!\\Advanced Settings/!\\",
 		"type": "string",
 		"description": "If you don't know what the settings below are for, \nDON'T touch them!!!\n如果你不懂的话别碰！！！",
+		"description_chinese": "如果你不懂的话别碰！！！",
+		"description_english": "If you don't know what the settings below are for, \nDON'T touch them!!!",
 		"value": " ",
 		"options": [
 			" "
@@ -632,7 +655,7 @@
 		"type": "float",
 		"format": "   %vx",
 		"description": "Adjust the color transition speed multiplier.\n(only takes effect when the score text color is set to \"Rainbow\").\n设置分数文字彩虹变化速度",
-		"description_chinese": "设置分数文字彩虹变化速度",
+		"description_chinese": "设置分数文字彩虹变化速度倍率",
 		"description_english": "Adjust the color transition speed multiplier.\n(only takes effect when the score text color is set to \"Rainbow\").",
 		"value": 1,
 		"decimals": 1,
@@ -750,8 +773,8 @@
 		"save": "fullWindow",
 		"name": "Widescreen mode",
 		"type": "bool",
-		"description": "When enabled, the visible game area automatically expands horizontally according to the window height without stretching the game. Restart required after changing.\n启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后需要重启游戏。",
-		"description_chinese": "启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后需要重启游戏。",
+		"description": "When enabled, the visible game area automatically expands horizontally according to the window height without stretching the game. Restart required after changing.\n启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后会自动重启游戏。",
+		"description_chinese": "启用后，游戏画面的可视区域会根据窗口高度自动向左右扩展，不会拉伸画面。修改设置后会自动重启游戏。",
 		"description_english": "When enabled, the visible game area automatically expands horizontally according to the window height without stretching the game. Restart required after changing.",
 		"value": false
 	},

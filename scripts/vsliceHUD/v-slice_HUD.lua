@@ -484,16 +484,15 @@ function onCreate()
     targetScore = displayScore
     currentScoreScrollRate = 1
 
-    initialized = true
-
     if originalHealthBar then
         setupVSliceHealthBar()
+    end
+    if getModSetting("originalHealthBarCore") == true or originalHealthBar == true then
         addHScript("extraScript/iconScale.hx")
 		addHScript("extraScript/vslice_note.hx")
         addLuaScript("extraScript/vslice-hold.lua")
         addLuaScript("extraScript/vslice-rating.lua")
     end
-
     if enable then
         if runMode == 'Auto' then
 			if originalHealthBar == true then
@@ -509,6 +508,8 @@ function onCreate()
             addLuaScript('extraScript/lerp-IL.lua')
         end
     end
+
+    initialized = true
 end
 
 -- ============================================================

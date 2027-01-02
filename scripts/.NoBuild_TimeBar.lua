@@ -5,4 +5,5 @@ function onDestroy()
 		'data.timeBarType',
 		'Time Left'
 	)
+	setPropertyFromClass('backend.ClientPrefs', 'data.scoreZoom', true)
 end
